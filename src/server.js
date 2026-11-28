@@ -1,7 +1,7 @@
 const { Server } = require('@modelcontextprotocol/sdk/server/index.js');
 const { StdioServerTransport } = require('@modelcontextprotocol/sdk/server/stdio.js');
 const { ListToolsRequestSchema, CallToolRequestSchema } = require('@modelcontextprotocol/sdk/types.js');
-const { searchPins, getPinDetails } = require('./pinterest');
+const { searchPins, getPinDetails, fetchImageBase64 } = require('./pinterest');
 
 const server = new Server(
   {
@@ -34,6 +34,11 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
             default: 15,
             minimum: 1,
             maximum: 50,
+          },
+          include_images: {
+            type: 'boolean',
+            description: 'Set true to attach up to 4 pin thumbnail images so you can visually inspect them.',
+            default: false,
           },
         },
         required: ['query'],
@@ -71,16 +76,28 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       };
     }
     const limit = typeof args.limit === 'number' ? args.limit : 15;
+    const includeImages = Boolean(args.include_images);
     try {
       const pins = await searchPins(query, limit);
-      return {
-        content: [
-          {
-            type: 'text',
-            text: JSON.stringify({ query, count: pins.length, pins }, null, 2),
-          },
-        ],
-      };
+      const content = [
+        {
+          type: 'text',
+          text: JSON.stringify({ query, count: pins.length, pins }, null, 2),
+        },
+      ];
+      if (includeImages) {
+        for (const p of pins.slice(0, 4)) {
+          const imgUrl = p.thumbnail_url || p.image_url;
+          if (!imgUrl) continue;
+          try {
+            const { data, mimeType } = await fetchImageBase64(imgUrl);
+            content.push({ type: 'image', data, mimeType });
+          } catch {
+            // Skip failed image fetches
+          }
+        }
+      }
+      return { content };
     } catch (err) {
       return {
         isError: true,

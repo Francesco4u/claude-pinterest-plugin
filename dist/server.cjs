@@ -42509,7 +42509,19 @@ var require_pinterest = __commonJS({
       const pinUrl = `https://www.pinterest.com/pin/${encodeURIComponent(rawId)}/`;
       return getPinDetailsHttp(pinUrl, rawId);
     }
-    module2.exports = { searchPins: searchPins2, getPinDetails: getPinDetails2 };
+    async function fetchImageBase642(imageUrl) {
+      const res = await fetch(imageUrl, {
+        headers: { "User-Agent": USER_AGENT, Referer: "https://www.pinterest.com/" }
+      });
+      if (!res.ok) {
+        throw new Error(`Failed to fetch image (${res.status}): ${imageUrl}`);
+      }
+      const contentType = res.headers.get("content-type") || "image/jpeg";
+      const mimeType = contentType.split(";")[0].trim();
+      const buf = Buffer.from(await res.arrayBuffer());
+      return { data: buf.toString("base64"), mimeType, buffer: buf };
+    }
+    module2.exports = { searchPins: searchPins2, getPinDetails: getPinDetails2, fetchImageBase64: fetchImageBase642 };
   }
 });
 
@@ -42517,7 +42529,7 @@ var require_pinterest = __commonJS({
 var { Server } = require_server2();
 var { StdioServerTransport } = require_stdio2();
 var { ListToolsRequestSchema, CallToolRequestSchema } = require_types2();
-var { searchPins, getPinDetails } = require_pinterest();
+var { searchPins, getPinDetails, fetchImageBase64 } = require_pinterest();
 var server = new Server(
   {
     name: "pinterest-research",
@@ -42547,6 +42559,11 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
             default: 15,
             minimum: 1,
             maximum: 50
+          },
+          include_images: {
+            type: "boolean",
+            description: "Set true to attach up to 4 pin thumbnail images so you can visually inspect them.",
+            default: false
           }
         },
         required: ["query"],
@@ -42581,16 +42598,27 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       };
     }
     const limit = typeof args.limit === "number" ? args.limit : 15;
+    const includeImages = Boolean(args.include_images);
     try {
       const pins = await searchPins(query, limit);
-      return {
-        content: [
-          {
-            type: "text",
-            text: JSON.stringify({ query, count: pins.length, pins }, null, 2)
+      const content = [
+        {
+          type: "text",
+          text: JSON.stringify({ query, count: pins.length, pins }, null, 2)
+        }
+      ];
+      if (includeImages) {
+        for (const p of pins.slice(0, 4)) {
+          const imgUrl = p.thumbnail_url || p.image_url;
+          if (!imgUrl) continue;
+          try {
+            const { data, mimeType } = await fetchImageBase64(imgUrl);
+            content.push({ type: "image", data, mimeType });
+          } catch {
           }
-        ]
-      };
+        }
+      }
+      return { content };
     } catch (err) {
       return {
         isError: true,

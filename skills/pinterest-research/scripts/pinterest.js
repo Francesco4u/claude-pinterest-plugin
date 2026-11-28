@@ -10,9 +10,9 @@ var __commonJS = (cb, mod) => function __require() {
 // src/pinterest.js
 var require_pinterest = __commonJS({
   "src/pinterest.js"(exports2, module2) {
-    var fs = require("node:fs");
-    var os = require("node:os");
-    var path = require("node:path");
+    var fs2 = require("node:fs");
+    var os2 = require("node:os");
+    var path2 = require("node:path");
     var { spawn } = require("node:child_process");
     var USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
     function normalizeApiPin(pin) {
@@ -164,7 +164,7 @@ var require_pinterest = __commonJS({
       };
     }
     function findBrowserExecutable() {
-      if (process.env.BROWSER_EXECUTABLE_PATH && fs.existsSync(process.env.BROWSER_EXECUTABLE_PATH)) {
+      if (process.env.BROWSER_EXECUTABLE_PATH && fs2.existsSync(process.env.BROWSER_EXECUTABLE_PATH)) {
         return process.env.BROWSER_EXECUTABLE_PATH;
       }
       const candidates = process.platform === "win32" ? [
@@ -172,19 +172,19 @@ var require_pinterest = __commonJS({
         "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
         "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
         "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
-        path.join(os.homedir(), "AppData\\Local\\Google\\Chrome\\Application\\chrome.exe")
+        path2.join(os2.homedir(), "AppData\\Local\\Google\\Chrome\\Application\\chrome.exe")
       ] : process.platform === "darwin" ? [
         "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
         "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
       ] : ["/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser", "/usr/bin/microsoft-edge"];
-      return candidates.find((p) => fs.existsSync(p)) || null;
+      return candidates.find((p) => fs2.existsSync(p)) || null;
     }
     async function launchCdpSession() {
       const executablePath = findBrowserExecutable();
       if (!executablePath) {
         throw new Error("No Edge or Chrome executable found for CDP fallback.");
       }
-      const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), "pinterest-cdp-"));
+      const userDataDir = fs2.mkdtempSync(path2.join(os2.tmpdir(), "pinterest-cdp-"));
       const proc = spawn(
         executablePath,
         [
@@ -267,7 +267,7 @@ var require_pinterest = __commonJS({
         } catch {
         }
         try {
-          fs.rmSync(userDataDir, { recursive: true, force: true });
+          fs2.rmSync(userDataDir, { recursive: true, force: true });
         } catch {
         }
       }
@@ -336,24 +336,57 @@ var require_pinterest = __commonJS({
       const pinUrl = `https://www.pinterest.com/pin/${encodeURIComponent(rawId)}/`;
       return getPinDetailsHttp(pinUrl, rawId);
     }
-    module2.exports = { searchPins: searchPins2, getPinDetails: getPinDetails2 };
+    async function fetchImageBase642(imageUrl) {
+      const res = await fetch(imageUrl, {
+        headers: { "User-Agent": USER_AGENT, Referer: "https://www.pinterest.com/" }
+      });
+      if (!res.ok) {
+        throw new Error(`Failed to fetch image (${res.status}): ${imageUrl}`);
+      }
+      const contentType = res.headers.get("content-type") || "image/jpeg";
+      const mimeType = contentType.split(";")[0].trim();
+      const buf = Buffer.from(await res.arrayBuffer());
+      return { data: buf.toString("base64"), mimeType, buffer: buf };
+    }
+    module2.exports = { searchPins: searchPins2, getPinDetails: getPinDetails2, fetchImageBase64: fetchImageBase642 };
   }
 });
 
 // src/skill-cli.js
-var { searchPins, getPinDetails } = require_pinterest();
+var fs = require("node:fs");
+var os = require("node:os");
+var path = require("node:path");
+var { searchPins, getPinDetails, fetchImageBase64 } = require_pinterest();
 async function main() {
   const [, , cmd, ...rest] = process.argv;
   if (cmd === "search") {
-    const maybeLimit = Number(rest[rest.length - 1]);
-    const hasLimit = rest.length > 1 && Number.isInteger(maybeLimit) && maybeLimit > 0;
+    const withImages = rest.includes("--download");
+    const cleanArgs = rest.filter((a) => a !== "--download");
+    const maybeLimit = Number(cleanArgs[cleanArgs.length - 1]);
+    const hasLimit = cleanArgs.length > 1 && Number.isInteger(maybeLimit) && maybeLimit > 0;
     const limit = hasLimit ? maybeLimit : 15;
-    const query = (hasLimit ? rest.slice(0, -1) : rest).join(" ").trim();
+    const query = (hasLimit ? cleanArgs.slice(0, -1) : cleanArgs).join(" ").trim();
     if (!query) {
-      console.error('Usage: node pinterest.js search "<query>" [limit]');
+      console.error('Usage: node pinterest.js search "<query>" [limit] [--download]');
       process.exit(1);
     }
     const pins = await searchPins(query, limit);
+    if (withImages && pins.length > 0) {
+      const outDir = fs.mkdtempSync(path.join(os.tmpdir(), "pinterest-imgs-"));
+      for (let i = 0; i < Math.min(pins.length, 6); i++) {
+        const p = pins[i];
+        const url = p.thumbnail_url || p.image_url;
+        if (!url) continue;
+        try {
+          const { buffer, mimeType } = await fetchImageBase64(url);
+          const ext = mimeType.includes("png") ? "png" : mimeType.includes("webp") ? "webp" : "jpg";
+          const filePath = path.join(outDir, `pin-${i + 1}.${ext}`);
+          fs.writeFileSync(filePath, buffer);
+          p.local_image_path = filePath;
+        } catch {
+        }
+      }
+    }
     console.log(JSON.stringify({ query, count: pins.length, pins }, null, 2));
     return;
   }
@@ -367,7 +400,9 @@ async function main() {
     console.log(JSON.stringify(details, null, 2));
     return;
   }
-  console.error('Usage:\n  node pinterest.js search "<query>" [limit]\n  node pinterest.js pin "<pin_url_or_id>"');
+  console.error(
+    'Usage:\n  node pinterest.js search "<query>" [limit] [--download]\n  node pinterest.js pin "<pin_url_or_id>"'
+  );
   process.exit(1);
 }
 main().catch((err) => {

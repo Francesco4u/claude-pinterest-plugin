@@ -411,4 +411,20 @@ async function getPinDetails(pinUrlOrId) {
   return getPinDetailsHttp(pinUrl, rawId);
 }
 
-module.exports = { searchPins, getPinDetails };
+/**
+ * Fetch an image URL and return its base64 payload and MIME type.
+ */
+async function fetchImageBase64(imageUrl) {
+  const res = await fetch(imageUrl, {
+    headers: { 'User-Agent': USER_AGENT, Referer: 'https://www.pinterest.com/' },
+  });
+  if (!res.ok) {
+    throw new Error(`Failed to fetch image (${res.status}): ${imageUrl}`);
+  }
+  const contentType = res.headers.get('content-type') || 'image/jpeg';
+  const mimeType = contentType.split(';')[0].trim();
+  const buf = Buffer.from(await res.arrayBuffer());
+  return { data: buf.toString('base64'), mimeType, buffer: buf };
+}
+
+module.exports = { searchPins, getPinDetails, fetchImageBase64 };
