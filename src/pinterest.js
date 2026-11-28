@@ -7,7 +7,204 @@ const USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
 /**
- * Locate an installed Chromium-based browser (Edge or Chrome) across platforms.
+ * Normalize a raw Pinterest pin object from BaseSearchResource or PinResource JSON.
+ */
+function normalizeApiPin(pin) {
+  if (!pin || !pin.id) return null;
+
+  const orig = pin.images?.orig || pin.images?.['736x'] || pin.images?.['474x'];
+  const thumb = pin.images?.['236x'] || pin.images?.['474x'] || orig;
+  if (!orig?.url) return null;
+
+  return {
+    id: String(pin.id),
+    pin_url: `https://www.pinterest.com/pin/${pin.id}/`,
+    title: pin.grid_title || pin.title || pin.auto_alt_text || '',
+    description: pin.description || '',
+    source_url: pin.link || '',
+    domain: pin.domain || '',
+    dominant_color: pin.dominant_color || '',
+    image_url: orig.url,
+    thumbnail_url: thumb?.url || orig.url,
+    width: orig.width || null,
+    height: orig.height || null,
+    pinner: pin.pinner?.username || '',
+    board: pin.board?.name || '',
+  };
+}
+
+/**
+ * Obtain anonymous Pinterest session cookies and CSRF token via pure HTTP fetch.
+ * Merges optional PINTEREST_COOKIE if provided by the user.
+ */
+async function getPinterestSession() {
+  const res = await fetch('https://www.pinterest.com/', {
+    headers: {
+      'User-Agent': USER_AGENT,
+      Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+      'Accept-Language': 'en-US,en;q=0.9',
+    },
+  });
+
+  const setCookies = typeof res.headers.getSetCookie === 'function' ? res.headers.getSetCookie() : [];
+  const cookieMap = new Map();
+
+  for (const raw of setCookies) {
+    const pair = raw.split(';')[0];
+    const idx = pair.indexOf('=');
+    if (idx > 0) cookieMap.set(pair.slice(0, idx).trim(), pair.slice(idx + 1).trim());
+  }
+
+  if (process.env.PINTEREST_COOKIE) {
+    for (const pair of process.env.PINTEREST_COOKIE.split(';')) {
+      const idx = pair.indexOf('=');
+      if (idx > 0) cookieMap.set(pair.slice(0, idx).trim(), pair.slice(idx + 1).trim());
+    }
+  }
+
+  const csrfToken = cookieMap.get('csrftoken') || '';
+  const cookieHeader = Array.from(cookieMap.entries())
+    .map(([k, v]) => `${k}=${v}`)
+    .join('; ');
+
+  return { csrfToken, cookieHeader };
+}
+
+/**
+ * Search Pinterest pins via pure HTTP (BaseSearchResource/get with session CSRF token).
+ * Works in any environment without requiring a browser binary.
+ */
+async function searchPinsHttp(query, maxResults) {
+  const { csrfToken, cookieHeader } = await getPinterestSession();
+  if (!csrfToken) {
+    throw new Error('Could not obtain Pinterest CSRF token');
+  }
+
+  const collected = new Map();
+  let bookmark = null;
+  const sourceUrl = `/search/pins/?q=${encodeURIComponent(query)}`;
+
+  for (let page = 0; page < 4 && collected.size < maxResults; page++) {
+    const options = {
+      query,
+      scope: 'pins',
+      auto_correction_disabled: false,
+      page_size: 25,
+    };
+    if (bookmark) {
+      options.bookmarks = [bookmark];
+    }
+
+    const apiUrl =
+      'https://www.pinterest.com/resource/BaseSearchResource/get/?' +
+      new URLSearchParams({
+        source_url: sourceUrl,
+        data: JSON.stringify({ options, context: {} }),
+      });
+
+    const res = await fetch(apiUrl, {
+      headers: {
+        'User-Agent': USER_AGENT,
+        'X-Requested-With': 'XMLHttpRequest',
+        'X-CSRFToken': csrfToken,
+        'X-Pinterest-AppState': 'active',
+        'X-Pinterest-Source-Url': sourceUrl,
+        'X-Pinterest-PWS-Handler': 'www/search/[scope].js',
+        Cookie: cookieHeader,
+        Accept: 'application/json, text/javascript, */*, q=0.01',
+        Referer: 'https://www.pinterest.com/',
+      },
+    });
+
+    if (!res.ok) {
+      throw new Error(`Pinterest search HTTP ${res.status}`);
+    }
+
+    const json = await res.json();
+    const results = json?.resource_response?.data?.results || [];
+    for (const item of results) {
+      if (item?.type && item.type !== 'pin') continue;
+      const normalized = normalizeApiPin(item);
+      if (normalized && !collected.has(normalized.id)) {
+        collected.set(normalized.id, normalized);
+      }
+    }
+
+    const nextBookmark = json?.resource_response?.bookmark;
+    if (!nextBookmark || nextBookmark === '-end-' || nextBookmark === bookmark || results.length === 0) {
+      break;
+    }
+    bookmark = nextBookmark;
+  }
+
+  return Array.from(collected.values()).slice(0, maxResults);
+}
+
+function decodeHtmlEntities(str) {
+  return String(str || '')
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>');
+}
+
+function extractMeta(html, attrName, attrVal) {
+  const re1 = new RegExp(`<meta[^>]+${attrName}=["']${attrVal}["'][^>]+content=["']([^"']*)["']`, 'i');
+  const re2 = new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]+${attrName}=["']${attrVal}["']`, 'i');
+  const m = html.match(re1) || html.match(re2);
+  return m ? decodeHtmlEntities(m[1]) : '';
+}
+
+/**
+ * Fetch pin details via pure HTTP HTML metadata parsing.
+ */
+async function getPinDetailsHttp(pinUrl, rawId) {
+  const { cookieHeader } = await getPinterestSession().catch(() => ({ cookieHeader: '' }));
+  const res = await fetch(pinUrl, {
+    headers: {
+      'User-Agent': USER_AGENT,
+      Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+      'Accept-Language': 'en-US,en;q=0.9',
+      ...(cookieHeader ? { Cookie: cookieHeader } : {}),
+    },
+  });
+
+  if (!res.ok) {
+    throw new Error(`Pin page HTTP ${res.status}`);
+  }
+
+  const html = await res.text();
+  const ogTitle = extractMeta(html, 'property', 'og:title');
+  const ogDesc = extractMeta(html, 'property', 'og:description') || extractMeta(html, 'name', 'description');
+  let ogImage = extractMeta(html, 'property', 'og:image');
+  if (!ogImage) {
+    const imgMatch =
+      html.match(/https:\/\/i\.pinimg\.com\/originals\/[^"'\s\\<)]+/) ||
+      html.match(/https:\/\/i\.pinimg\.com\/736x\/[^"'\s\\<)]+/);
+    if (imgMatch) ogImage = imgMatch[0];
+  }
+  const canonicalMatch = html.match(/<link[^>]+rel=["']canonical["'][^>]+href=["']([^"']+)["']/i);
+
+  return {
+    id: rawId,
+    pin_url: canonicalMatch ? canonicalMatch[1] : pinUrl,
+    title: ogTitle,
+    description: ogDesc,
+    source_url: '',
+    domain: '',
+    dominant_color: '',
+    image_url: ogImage,
+    thumbnail_url: ogImage,
+    width: null,
+    height: null,
+    pinner: '',
+    board: '',
+  };
+}
+
+/**
+ * Locate an installed Chromium-based browser (Edge or Chrome) for optional CDP fallback.
  */
 function findBrowserExecutable() {
   if (process.env.BROWSER_EXECUTABLE_PATH && fs.existsSync(process.env.BROWSER_EXECUTABLE_PATH)) {
@@ -30,22 +227,16 @@ function findBrowserExecutable() {
         ]
       : ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/usr/bin/microsoft-edge'];
 
-  const found = candidates.find((p) => fs.existsSync(p));
-  if (!found) {
-    throw new Error(
-      'No Edge or Chrome executable found. Set BROWSER_EXECUTABLE_PATH to your browser binary.'
-    );
-  }
-  return found;
+  return candidates.find((p) => fs.existsSync(p)) || null;
 }
 
-/**
- * Launch a headless browser with a temporary user-data-dir and return its CDP WebSocket URL.
- */
 async function launchCdpSession() {
   const executablePath = findBrowserExecutable();
-  const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pinterest-cdp-'));
+  if (!executablePath) {
+    throw new Error('No Edge or Chrome executable found for CDP fallback.');
+  }
 
+  const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'pinterest-cdp-'));
   const proc = spawn(
     executablePath,
     [
@@ -82,9 +273,7 @@ async function launchCdpSession() {
     });
   });
 
-  // Get the first page target WebSocket URL
-  const portMatch = wsBrowserUrl.match(/:(\d+)\//);
-  const port = portMatch[1];
+  const port = wsBrowserUrl.match(/:(\d+)\//)[1];
   const targetsRes = await fetch(`http://127.0.0.1:${port}/json/list`);
   const targets = await targetsRes.json();
   const pageTarget = targets.find((t) => t.type === 'page') || targets[0];
@@ -131,41 +320,15 @@ async function launchCdpSession() {
   }
 
   async function close() {
-    try {
-      ws.close();
-    } catch {}
-    try {
-      proc.kill();
-    } catch {}
-    try {
-      fs.rmSync(userDataDir, { recursive: true, force: true });
-    } catch {}
+    try { ws.close(); } catch {}
+    try { proc.kill(); } catch {}
+    try { fs.rmSync(userDataDir, { recursive: true, force: true }); } catch {}
   }
 
   await send('Page.enable');
   await send('Network.enable');
   await send('Runtime.enable');
   await send('Emulation.setUserAgentOverride', { userAgent: USER_AGENT, acceptLanguage: 'en-US,en' });
-
-  const rawCookie = process.env.PINTEREST_COOKIE;
-  if (rawCookie && rawCookie.trim()) {
-    const cookies = rawCookie
-      .split(';')
-      .map((pair) => {
-        const idx = pair.indexOf('=');
-        if (idx === -1) return null;
-        return {
-          name: pair.slice(0, idx).trim(),
-          value: pair.slice(idx + 1).trim(),
-          domain: '.pinterest.com',
-          path: '/',
-        };
-      })
-      .filter(Boolean);
-    if (cookies.length > 0) {
-      await send('Network.setCookies', { cookies });
-    }
-  }
 
   return { send, on, close };
 }
@@ -174,40 +337,8 @@ function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
-/**
- * Normalize a raw Pinterest pin object from BaseSearchResource or PinResource JSON.
- */
-function normalizeApiPin(pin) {
-  if (!pin || !pin.id) return null;
-
-  const orig = pin.images?.orig || pin.images?.['736x'] || pin.images?.['474x'];
-  const thumb = pin.images?.['236x'] || pin.images?.['474x'] || orig;
-  if (!orig?.url) return null;
-
-  return {
-    id: String(pin.id),
-    pin_url: `https://www.pinterest.com/pin/${pin.id}/`,
-    title: pin.grid_title || pin.title || pin.auto_alt_text || '',
-    description: pin.description || '',
-    source_url: pin.link || '',
-    domain: pin.domain || '',
-    dominant_color: pin.dominant_color || '',
-    image_url: orig.url,
-    thumbnail_url: thumb?.url || orig.url,
-    width: orig.width || null,
-    height: orig.height || null,
-    pinner: pin.pinner?.username || '',
-    board: pin.board?.name || '',
-  };
-}
-
-/**
- * Search Pinterest pins by keyword using headless Edge/Chrome via CDP.
- */
-async function searchPins(query, limit = 15) {
-  const maxResults = Math.max(1, Math.min(Number(limit) || 15, 50));
+async function searchPinsCdp(query, maxResults) {
   const cdp = await launchCdpSession();
-
   try {
     const collected = new Map();
     const matchingRequestIds = new Set();
@@ -243,60 +374,10 @@ async function searchPins(query, limit = 15) {
     const searchUrl = `https://www.pinterest.com/search/pins/?q=${encodeURIComponent(query)}`;
     await cdp.send('Page.navigate', { url: searchUrl });
 
-    // Wait for BaseSearchResource results to arrive
     for (let i = 0; i < 20; i++) {
       await sleep(500);
       await Promise.allSettled(pendingBodies.splice(0));
       if (collected.size > 0) break;
-    }
-
-    // Scroll to fetch more batches if needed
-    let scrollAttempts = 0;
-    while (collected.size < maxResults && scrollAttempts < 4) {
-      const prevSize = collected.size;
-      await cdp.send('Runtime.evaluate', { expression: 'window.scrollBy(0, window.innerHeight * 2)' });
-      await sleep(1500);
-      await Promise.allSettled(pendingBodies.splice(0));
-      if (collected.size === prevSize) break;
-      scrollAttempts += 1;
-    }
-
-    // Fallback to DOM extraction if API interception returned nothing
-    if (collected.size === 0) {
-      const evalRes = await cdp.send('Runtime.evaluate', {
-        returnByValue: true,
-        expression: `(() => {
-          const results = [];
-          const seen = new Set();
-          for (const a of document.querySelectorAll('a[href*="/pin/"]')) {
-            const href = a.getAttribute('href') || '';
-            const match = href.match(/\\/pin\\/([^/?#]+)/);
-            if (!match || seen.has(match[1])) continue;
-            const img = a.querySelector('img');
-            if (!img || !img.src || img.src.includes('60x60')) continue;
-            seen.add(match[1]);
-            results.push({
-              id: match[1],
-              pin_url: 'https://www.pinterest.com/pin/' + match[1] + '/',
-              title: a.getAttribute('aria-label') || img.getAttribute('alt') || '',
-              description: '',
-              source_url: '',
-              domain: '',
-              dominant_color: '',
-              image_url: img.src,
-              thumbnail_url: img.src,
-              width: img.naturalWidth || null,
-              height: img.naturalHeight || null,
-              pinner: '',
-              board: ''
-            });
-          }
-          return results;
-        })()`,
-      });
-      for (const pin of evalRes?.result?.value || []) {
-        collected.set(pin.id, pin);
-      }
     }
 
     return Array.from(collected.values()).slice(0, maxResults);
@@ -306,101 +387,28 @@ async function searchPins(query, limit = 15) {
 }
 
 /**
+ * Search Pinterest pins by keyword (pure HTTP first, headless browser CDP fallback).
+ */
+async function searchPins(query, limit = 15) {
+  const maxResults = Math.max(1, Math.min(Number(limit) || 15, 50));
+  try {
+    const httpPins = await searchPinsHttp(query, maxResults);
+    if (httpPins.length > 0) return httpPins;
+  } catch {
+    // Fall back to browser CDP if HTTP search is blocked
+  }
+  return searchPinsCdp(query, maxResults);
+}
+
+/**
  * Fetch detailed metadata for a specific Pinterest pin URL or ID.
  */
 async function getPinDetails(pinUrlOrId) {
   const idMatch = String(pinUrlOrId).match(/\/pin\/([^/?#]+)/);
-  const pinUrl = idMatch
-    ? `https://www.pinterest.com/pin/${idMatch[1]}/`
-    : `https://www.pinterest.com/pin/${encodeURIComponent(String(pinUrlOrId).trim())}/`;
+  const rawId = idMatch ? idMatch[1] : String(pinUrlOrId).trim();
+  const pinUrl = `https://www.pinterest.com/pin/${encodeURIComponent(rawId)}/`;
 
-  const cdp = await launchCdpSession();
-  try {
-    let apiPin = null;
-    const matchingRequestIds = new Set();
-    const pendingBodies = [];
-
-    cdp.on('Network.responseReceived', (params) => {
-      if (params.response?.url?.includes('PinResource/get')) {
-        matchingRequestIds.add(params.requestId);
-      }
-    });
-
-    cdp.on('Network.loadingFinished', (params) => {
-      if (!matchingRequestIds.has(params.requestId)) return;
-      matchingRequestIds.delete(params.requestId);
-      const p = cdp
-        .send('Network.getResponseBody', { requestId: params.requestId })
-        .then((res) => {
-          const text = res.base64Encoded ? Buffer.from(res.body, 'base64').toString('utf8') : res.body;
-          const json = JSON.parse(text);
-          const data = json?.resource_response?.data;
-          if (data && data.id) apiPin = data;
-        })
-        .catch(() => {});
-      pendingBodies.push(p);
-    });
-
-    await cdp.send('Page.navigate', { url: pinUrl });
-    for (let i = 0; i < 16; i++) {
-      await sleep(500);
-      await Promise.allSettled(pendingBodies.splice(0));
-      if (apiPin) break;
-    }
-
-    const evalRes = await cdp.send('Runtime.evaluate', {
-      returnByValue: true,
-      expression: `(() => {
-        const getMeta = (prop) =>
-          document.querySelector('meta[property="' + prop + '"]')?.getAttribute('content') ||
-          document.querySelector('meta[name="' + prop + '"]')?.getAttribute('content') ||
-          '';
-        const h1 = document.querySelector('h1')?.textContent?.trim() || '';
-        const mainImg =
-          document.querySelector('img[src*="i.pinimg.com/originals"]') ||
-          document.querySelector('img[src*="i.pinimg.com/736x"]') ||
-          document.querySelector('img[src*="i.pinimg.com"]');
-        return {
-          ogTitle: getMeta('og:title'),
-          ogDescription: getMeta('og:description') || getMeta('description'),
-          ogImage: getMeta('og:image'),
-          h1,
-          imgSrc: mainImg?.getAttribute('src') || '',
-          imgAlt: mainImg?.getAttribute('alt') || '',
-          canonicalUrl: document.querySelector('link[rel="canonical"]')?.getAttribute('href') || window.location.href
-        };
-      })()`,
-    });
-
-    const meta = evalRes?.result?.value || {};
-    if (apiPin) {
-      const normalized = normalizeApiPin(apiPin);
-      return {
-        ...normalized,
-        title: normalized.title || meta.h1 || meta.ogTitle || meta.imgAlt,
-        description: normalized.description || meta.ogDescription,
-        pin_url: meta.canonicalUrl || normalized.pin_url,
-      };
-    }
-
-    return {
-      id: idMatch ? idMatch[1] : String(pinUrlOrId),
-      pin_url: meta.canonicalUrl || pinUrl,
-      title: meta.h1 || meta.ogTitle || meta.imgAlt || '',
-      description: meta.ogDescription || '',
-      source_url: '',
-      domain: '',
-      dominant_color: '',
-      image_url: meta.imgSrc || meta.ogImage || '',
-      thumbnail_url: meta.ogImage || meta.imgSrc || '',
-      width: null,
-      height: null,
-      pinner: '',
-      board: '',
-    };
-  } finally {
-    await cdp.close();
-  }
+  return getPinDetailsHttp(pinUrl, rawId);
 }
 
 module.exports = { searchPins, getPinDetails };
