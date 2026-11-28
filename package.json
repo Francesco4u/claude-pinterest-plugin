@@ -7,7 +7,7 @@
     "pinterest-mcp": "dist/server.cjs"
   },
   "scripts": {
-    "build": "esbuild src/server.js --bundle --platform=node --format=cjs --outfile=dist/server.cjs",
+    "build": "esbuild src/server.js --bundle --platform=node --format=cjs --outfile=dist/server.cjs && esbuild src/skill-cli.js --bundle --platform=node --format=cjs --outfile=skills/pinterest-research/scripts/pinterest.js",
     "start": "node dist/server.cjs",
     "test": "node test/smoke.js"
   },
