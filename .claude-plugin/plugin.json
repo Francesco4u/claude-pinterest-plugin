@@ -1,0 +1,15 @@
+{
+  "name": "pinterest-research",
+  "description": "Search Pinterest pins and inspect pin details for design references, moodboards, and creative ideas without an API key.",
+  "version": "1.0.0",
+  "author": {
+    "name": "G45"
+  },
+  "keywords": [
+    "pinterest",
+    "design",
+    "inspiration",
+    "references",
+    "mcp"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "pinterest-research-marketplace",
+  "version": "1.0.0",
+  "description": "Pinterest Research plugin for Claude — search Pinterest pins and inspect pin details without an API key.",
+  "owner": {
+    "name": "G45"
+  },
+  "plugins": [
+    {
+      "name": "pinterest-research",
+      "description": "Search Pinterest pins and inspect pin details for design references, moodboards, and creative ideas without an API key.",
+      "category": "design",
+      "source": "./"
+    }
+  ]
+}
