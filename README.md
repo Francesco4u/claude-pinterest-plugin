@@ -1,22 +1,30 @@
-# Pinterest Research Plugin & MCP Server for Claude
+![claude-pinterest-plugin](assets/banner.jpg)
 
-Zero-dependency Claude plugin & MCP server to search Pinterest, inspect pin details, and visually analyze reference images — **no Pinterest API key required**.
+# claude-pinterest-plugin
 
-Works across **Claude Code**, **Claude Desktop (Chat)**, and **Claude Cowork**.
+MCP server and Claude plugin for searching Pinterest pins, reading pin metadata, and inspecting reference images without a Pinterest API key.
 
-## Tools & Capabilities
+## Overview
 
-- **`search_pins(query, limit, include_images)`**: Search Pinterest pins by keyword (1–50 results) returning `pin_url`, `image_url` (`originals`), `thumbnail_url`, `title`, `description`, `dominant_color`, `board`, and `pinner`. Set `include_images: true` to attach up to 4 pin thumbnails as image blocks for visual inspection.
-- **`get_pin_details(pin)`**: Fetch metadata for a specific pin URL or ID.
-- **Skill `pinterest-research`**: Includes a standalone 16 KB CLI fallback (`skills/pinterest-research/scripts/pinterest.js` with `--download`) for Cowork / skill-only environments.
+Pinterest's official v5 API only exposes a user's own boards and pins and does not provide public search. This plugin queries Pinterest's public search endpoint using an anonymous session token, with a headless Edge/Chrome CDP fallback if an HTTP request is ever blocked.
 
----
+Key properties:
 
-## Installation (For Anyone)
+- **Zero runtime dependencies**: Pre-bundled standalone `dist/server.cjs` (MCP server) and `skills/pinterest-research/scripts/pinterest.js` (CLI fallback). No `npm install` required after cloning or installing via `npx`.
+- **Visual inspection**: `search_pins` can return up to 4 pin thumbnails as MCP image blocks (`include_images: true`), and the skill CLI supports `--download` to save thumbnails locally for inspection.
+- **Cross-client support**: Works in Claude Desktop (Chat), Claude Code, and Claude Cowork.
 
-### Option 1: Claude Desktop (Chat) — 1-line via `npx` (Recommended)
+## Requirements
 
-Add this to `claude_desktop_config.json`:
+- **Node.js** 18 or newer (`fetch` and `WebSocket` support; Node 22+ recommended).
+- **Microsoft Edge** or **Google Chrome** (only required if the optional CDP fallback is triggered).
+
+## Installation
+
+### Claude Desktop
+
+Add the `pinterest` server to your `claude_desktop_config.json`:
+
 - **Windows**: `%APPDATA%\Claude\claude_desktop_config.json`
 - **macOS**: `~/Library/Application Support/Claude/claude_desktop_config.json`
 
@@ -31,27 +39,107 @@ Add this to `claude_desktop_config.json`:
 }
 ```
 
-Restart Claude Desktop (fully Quit from tray/menu bar, then reopen).
+Fully quit Claude Desktop (from the system tray on Windows or menu bar on macOS) and reopen it.
 
-### Option 2: Claude Code / Cowork — Plugin Marketplace
+### Claude Code
 
-1. Open **Plugins → Add marketplace** (or run `/plugin marketplace add Francesco4u/claude-pinterest-plugin` in Claude Code).
-2. Paste `Francesco4u/claude-pinterest-plugin` and click **Sync**.
-3. Install **pinterest-research**.
-
-### Option 3: Local Clone
+Install from the marketplace or load the repository directly:
 
 ```bash
-git clone https://github.com/Francesco4u/claude-pinterest-plugin.git
+claude --plugin-dir /path/to/claude-pinterest-plugin
 ```
 
-Then point Claude Desktop or Claude Code to `dist/server.cjs`:
+Or inside Claude Code:
+
+```text
+/plugin marketplace add Francesco4u/claude-pinterest-plugin
+```
+
+### Claude Cowork (Plugins UI)
+
+1. Open **Plugins -> Add marketplace**.
+2. Enter `Francesco4u/claude-pinterest-plugin` and select **Sync**.
+3. Install **pinterest-research**.
+
+In environments where Cowork does not attach local `stdio` MCP servers, the bundled `pinterest-research` skill automatically falls back to `skills/pinterest-research/scripts/pinterest.js`.
+
+## Tools
+
+### `search_pins`
+
+Searches Pinterest for pins matching a query.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `query` | `string` | required | Search keywords (for example, `"minimalist desk setup"`). |
+| `limit` | `integer` | `15` | Number of pins to return (`1` to `50`). |
+| `include_images` | `boolean` | `false` | Attach up to 4 pin thumbnails as MCP image blocks for visual analysis. |
+
+Each returned pin object includes:
+
+- `id`, `pin_url`
+- `title`, `description`
+- `image_url` (original resolution), `thumbnail_url`
+- `width`, `height`, `dominant_color`
+- `pinner`, `board`, `source_url`, `domain`
+
+### `get_pin_details`
+
+Fetches metadata for a specific pin URL or pin ID.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `pin` | `string` | required | Full Pinterest pin URL or pin ID. |
+
+## CLI Usage
+
+The standalone script in `skills/pinterest-research/scripts/pinterest.js` can also be run directly:
 
 ```bash
-claude --plugin-dir ./claude-pinterest-plugin
+# Search pins and print JSON
+node skills/pinterest-research/scripts/pinterest.js search "brutalist web design" 10
+
+# Search pins and download up to 6 thumbnails to a temporary folder
+node skills/pinterest-research/scripts/pinterest.js search "brutalist web design" 10 --download
+
+# Fetch metadata for a single pin
+node skills/pinterest-research/scripts/pinterest.js pin "https://www.pinterest.com/pin/123456/"
 ```
 
 ## Optional Environment Variables
 
-- `PINTEREST_COOKIE`: Pinterest session cookie string if you want authenticated search results.
-- `BROWSER_EXECUTABLE_PATH`: Custom Edge/Chrome binary path if the optional CDP fallback is ever triggered.
+| Variable | Description |
+| --- | --- |
+| `PINTEREST_COOKIE` | Raw `Cookie` header string from an authenticated Pinterest browser session, if you want personalized or login-gated metadata. |
+| `BROWSER_EXECUTABLE_PATH` | Explicit path to a Chromium/Edge/Chrome binary for the CDP fallback. |
+
+## Development
+
+```bash
+npm install
+npm run build   # Rebuilds dist/server.cjs and skills/pinterest-research/scripts/pinterest.js
+npm test        # Runs MCP stdio handshake, search_pins, and get_pin_details smoke tests
+```
+
+## Project Structure
+
+```text
+.
+├── .claude-plugin/
+│   ├── marketplace.json
+│   └── plugin.json
+├── .mcp.json
+├── dist/
+│   └── server.cjs
+├── skills/
+│   └── pinterest-research/
+│       ├── SKILL.md
+│       └── scripts/
+│           └── pinterest.js
+├── src/
+│   ├── pinterest.js
+│   ├── server.js
+│   └── skill-cli.js
+└── test/
+    └── smoke.js
+```
