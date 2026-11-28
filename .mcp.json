@@ -1,8 +1,9 @@
 {
   "mcpServers": {
     "pinterest": {
+      "type": "stdio",
       "command": "node",
-      "args": ["${CLAUDE_PLUGIN_ROOT}/src/cli.js"]
+      "args": ["${CLAUDE_PLUGIN_ROOT}/dist/server.cjs"]
     }
   }
 }

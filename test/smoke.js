@@ -5,7 +5,7 @@ const { searchPins, getPinDetails } = require('../src/pinterest');
 
 async function testMcpHandshake() {
   return new Promise((resolve, reject) => {
-    const serverPath = path.join(__dirname, '..', 'src', 'cli.js');
+    const serverPath = path.join(__dirname, '..', 'dist', 'server.cjs');
     const child = spawn(process.execPath, [serverPath], {
       stdio: ['pipe', 'pipe', 'pipe'],
     });
