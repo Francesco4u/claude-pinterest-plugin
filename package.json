@@ -1,13 +1,13 @@
 {
-  "name": "pluginforclaude",
+  "name": "pinterest-research-mcp",
   "version": "1.0.0",
-  "description": "",
+  "description": "Zero-dependency Pinterest search & visual inspection MCP server and Claude plugin (no API key required).",
   "main": "dist/server.cjs",
   "bin": {
-    "pinterest-mcp": "dist/server.cjs"
+    "pinterest-research-mcp": "dist/server.cjs"
   },
   "scripts": {
-    "build": "esbuild src/server.js --bundle --platform=node --format=cjs --outfile=dist/server.cjs && esbuild src/skill-cli.js --bundle --platform=node --format=cjs --outfile=skills/pinterest-research/scripts/pinterest.js",
+    "build": "esbuild src/server.js --bundle --platform=node --format=cjs --banner:js=\"#!/usr/bin/env node\" --outfile=dist/server.cjs && esbuild src/skill-cli.js --bundle --platform=node --format=cjs --banner:js=\"#!/usr/bin/env node\" --outfile=skills/pinterest-research/scripts/pinterest.js",
     "start": "node dist/server.cjs",
     "test": "node test/smoke.js"
   },

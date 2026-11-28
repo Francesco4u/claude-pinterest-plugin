@@ -1,54 +1,57 @@
-# Pinterest Research Plugin for Claude
+# Pinterest Research Plugin & MCP Server for Claude
 
-Plugin Claude Code + MCP Server untuk mencari referensi, moodboard, dan ide visual dari Pinterest tanpa perlu API key resmi.
+Zero-dependency Claude plugin & MCP server to search Pinterest, inspect pin details, and visually analyze reference images — **no Pinterest API key required**.
 
-## Fitur
+Works across **Claude Code**, **Claude Desktop (Chat)**, and **Claude Cowork**.
 
-- **`search_pins`**: Cari pin berdasarkan keyword (`query`, `limit` 1–50). Mengembalikan URL pin, URL gambar resolusi tinggi (`originals`), thumbnail, dan warna dominan (`dominant_color`).
-- **`get_pin_details`**: Ambil detail lengkap dari sebuah pin (judul, deskripsi, source link, pinner, board, gambar high-res).
-- **Skill `pinterest-research`**: Panduan otomatis untuk Claude saat mencari referensi dan ide di Pinterest.
+## Tools & Capabilities
 
-## Prasyarat
+- **`search_pins(query, limit, include_images)`**: Search Pinterest pins by keyword (1–50 results) returning `pin_url`, `image_url` (`originals`), `thumbnail_url`, `title`, `description`, `dominant_color`, `board`, and `pinner`. Set `include_images: true` to attach up to 4 pin thumbnails as image blocks for visual inspection.
+- **`get_pin_details(pin)`**: Fetch metadata for a specific pin URL or ID.
+- **Skill `pinterest-research`**: Includes a standalone 16 KB CLI fallback (`skills/pinterest-research/scripts/pinterest.js` with `--download`) for Cowork / skill-only environments.
 
-- Node.js >= 18
-- Microsoft Edge atau Google Chrome terpasang di sistem (otomatis terdeteksi oleh Playwright), atau jalankan `npx playwright install chromium`.
+---
 
-## Instalasi
+## Installation (For Anyone)
 
-```bash
-npm install
-```
+### Option 1: Claude Desktop (Chat) — 1-line via `npx` (Recommended)
 
-## Cara Pakai
-
-### 1. Claude Code (Plugin)
-
-Jalankan Claude Code dengan flag `--plugin-dir`:
-
-```bash
-claude --plugin-dir "C:\Users\Administrator\Downloads\pluginforclaude"
-```
-
-Atau install langsung sebagai local plugin di Claude Code.
-
-### 2. Claude Desktop (MCP Server)
-
-Tambahkan ke `%APPDATA%\Claude\claude_desktop_config.json`:
+Add this to `claude_desktop_config.json`:
+- **Windows**: `%APPDATA%\Claude\claude_desktop_config.json`
+- **macOS**: `~/Library/Application Support/Claude/claude_desktop_config.json`
 
 ```json
 {
   "mcpServers": {
     "pinterest": {
-      "command": "node",
-      "args": ["C:\\Users\\Administrator\\Downloads\\pluginforclaude\\src\\server.js"]
+      "command": "npx",
+      "args": ["-y", "github:Francesco4u/claude-pinterest-plugin"]
     }
   }
 }
 ```
 
-Restart Claude Desktop setelah menyimpan konfigurasi.
+Restart Claude Desktop (fully Quit from tray/menu bar, then reopen).
 
-### Opsional: Environment Variables
+### Option 2: Claude Code / Cowork — Plugin Marketplace
 
-- `PINTEREST_COOKIE`: Isi dengan string cookie Pinterest jika ingin hasil pencarian menyertakan metadata akun terautentikasi.
-- `BROWSER_EXECUTABLE_PATH`: Path manual ke executable browser jika tidak memakai Edge/Chrome default.
+1. Open **Plugins → Add marketplace** (or run `/plugin marketplace add Francesco4u/claude-pinterest-plugin` in Claude Code).
+2. Paste `Francesco4u/claude-pinterest-plugin` and click **Sync**.
+3. Install **pinterest-research**.
+
+### Option 3: Local Clone
+
+```bash
+git clone https://github.com/Francesco4u/claude-pinterest-plugin.git
+```
+
+Then point Claude Desktop or Claude Code to `dist/server.cjs`:
+
+```bash
+claude --plugin-dir ./claude-pinterest-plugin
+```
+
+## Optional Environment Variables
+
+- `PINTEREST_COOKIE`: Pinterest session cookie string if you want authenticated search results.
+- `BROWSER_EXECUTABLE_PATH`: Custom Edge/Chrome binary path if the optional CDP fallback is ever triggered.
