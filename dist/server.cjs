@@ -4320,10 +4320,10 @@ var require_v3 = __commonJS({
     };
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.z = void 0;
-    var z2 = __importStar(require_external());
-    exports2.z = z2;
+    var z = __importStar(require_external());
+    exports2.z = z;
     __exportStar(require_external(), exports2);
-    exports2.default = z2;
+    exports2.default = z;
     (function() {
       var keys = Object.getOwnPropertyNames(exports2);
       for (var i = 0; i < keys.length; i++) {
@@ -26087,8 +26087,8 @@ var require_v4_mini = __commonJS({
     };
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.z = void 0;
-    var z2 = __importStar(require_external2());
-    exports2.z = z2;
+    var z = __importStar(require_external2());
+    exports2.z = z;
     __exportStar(require_external2(), exports2);
     (function() {
       var keys = Object.getOwnPropertyNames(exports2);
@@ -28435,7 +28435,7 @@ var require_from_json_schema = __commonJS({
     var _checks = __importStar(require_checks3());
     var _iso = __importStar(require_iso2());
     var _schemas = __importStar(require_schemas3());
-    var z2 = {
+    var z = {
       ..._schemas,
       ..._checks,
       iso: _iso
@@ -28549,7 +28549,7 @@ var require_from_json_schema = __commonJS({
       throw new Error(`Reference not found: ${ref}`);
     }
     function checkObjectGuards(objectSchema, guards) {
-      const guard = z2.transform((value) => value).check((payload) => {
+      const guard = z.transform((value) => value).check((payload) => {
         const value = payload.value;
         if (typeof value !== "object" || value === null || Array.isArray(value))
           return;
@@ -28678,7 +28678,7 @@ var require_from_json_schema = __commonJS({
       return n === 1 ? "element" : "elements";
     }
     function checkArrayGuards(arraySchema, guards) {
-      const guard = z2.transform((value) => value).check((payload) => {
+      const guard = z.transform((value) => value).check((payload) => {
         const items = payload.value;
         if (!Array.isArray(items))
           return;
@@ -28735,7 +28735,7 @@ var require_from_json_schema = __commonJS({
         return void 0;
       }
       if (restSchema === void 0 || restSchema === true) {
-        return z2.any();
+        return z.any();
       }
       return convertSchema(restSchema, ctx);
     }
@@ -28743,7 +28743,7 @@ var require_from_json_schema = __commonJS({
     function convertBaseSchema(schema, ctx) {
       if (schema.not !== void 0) {
         if (typeof schema.not === "object" && Object.keys(schema.not).length === 0) {
-          return z2.never();
+          return z.never();
         }
         throw new Error("not is not supported in Zod (except { not: {} } for never)");
       }
@@ -28765,7 +28765,7 @@ var require_from_json_schema = __commonJS({
           return ctx.refs.get(refPath);
         }
         if (ctx.processing.has(refPath)) {
-          return z2.lazy(() => {
+          return z.lazy(() => {
             if (!ctx.refs.has(refPath)) {
               throw new Error(`Circular reference not resolved: ${refPath}`);
             }
@@ -28782,25 +28782,25 @@ var require_from_json_schema = __commonJS({
       if (schema.enum !== void 0) {
         const enumValues = schema.enum;
         if (ctx.version === "openapi-3.0" && schema.nullable === true && enumValues.length === 1 && enumValues[0] === null) {
-          return z2.null();
+          return z.null();
         }
         if (enumValues.length === 0) {
-          return z2.never();
+          return z.never();
         }
         if (enumValues.length === 1) {
-          return z2.literal(enumValues[0]);
+          return z.literal(enumValues[0]);
         }
         if (enumValues.every((v) => typeof v === "string")) {
-          return z2.enum(enumValues);
+          return z.enum(enumValues);
         }
-        const literalSchemas = enumValues.map((v) => z2.literal(v));
+        const literalSchemas = enumValues.map((v) => z.literal(v));
         if (literalSchemas.length < 2) {
           return literalSchemas[0];
         }
-        return z2.union([literalSchemas[0], literalSchemas[1], ...literalSchemas.slice(2)]);
+        return z.union([literalSchemas[0], literalSchemas[1], ...literalSchemas.slice(2)]);
       }
       if (schema.const !== void 0) {
-        return z2.literal(schema.const);
+        return z.literal(schema.const);
       }
       const type = schema.type;
       if (Array.isArray(type)) {
@@ -28809,74 +28809,74 @@ var require_from_json_schema = __commonJS({
           return convertBaseSchema(typeSchema, ctx);
         });
         if (typeSchemas.length === 0) {
-          return z2.never();
+          return z.never();
         }
         if (typeSchemas.length === 1) {
           return typeSchemas[0];
         }
-        return z2.union(typeSchemas);
+        return z.union(typeSchemas);
       }
       if (!type) {
-        return z2.any();
+        return z.any();
       }
       let zodSchema;
       switch (type) {
         case "string": {
-          let stringSchema = z2.string();
+          let stringSchema = z.string();
           if (schema.format) {
             const format = schema.format;
             if (format === "email") {
-              stringSchema = stringSchema.check(z2.email());
+              stringSchema = stringSchema.check(z.email());
             } else if (format === "uri" || format === "uri-reference") {
-              stringSchema = stringSchema.check(z2.url());
+              stringSchema = stringSchema.check(z.url());
             } else if (format === "uuid" || format === "guid") {
-              stringSchema = stringSchema.check(z2.uuid());
+              stringSchema = stringSchema.check(z.uuid());
             } else if (format === "date-time") {
-              stringSchema = stringSchema.check(z2.iso.datetime({ offset: true }));
+              stringSchema = stringSchema.check(z.iso.datetime({ offset: true }));
             } else if (format === "date") {
-              stringSchema = stringSchema.check(z2.iso.date());
+              stringSchema = stringSchema.check(z.iso.date());
             } else if (format === "time") {
-              stringSchema = stringSchema.check(z2.regex(fullTime));
+              stringSchema = stringSchema.check(z.regex(fullTime));
             } else if (format === "duration") {
-              stringSchema = stringSchema.check(z2.iso.duration());
+              stringSchema = stringSchema.check(z.iso.duration());
             } else if (format === "hostname") {
-              stringSchema = stringSchema.check(z2.hostname());
+              stringSchema = stringSchema.check(z.hostname());
             } else if (format === "ipv4") {
-              stringSchema = stringSchema.check(z2.ipv4());
+              stringSchema = stringSchema.check(z.ipv4());
             } else if (format === "ipv6") {
-              stringSchema = stringSchema.check(z2.ipv6());
+              stringSchema = stringSchema.check(z.ipv6());
             } else if (format === "mac") {
-              stringSchema = stringSchema.check(z2.mac());
+              stringSchema = stringSchema.check(z.mac());
             } else if (format === "cidr") {
-              stringSchema = stringSchema.check(z2.cidrv4());
+              stringSchema = stringSchema.check(z.cidrv4());
             } else if (format === "cidr-v6") {
-              stringSchema = stringSchema.check(z2.cidrv6());
+              stringSchema = stringSchema.check(z.cidrv6());
             } else if (format === "base64") {
-              stringSchema = stringSchema.check(z2.base64());
+              stringSchema = stringSchema.check(z.base64());
             } else if (format === "base64url") {
-              stringSchema = stringSchema.check(z2.base64url());
+              stringSchema = stringSchema.check(z.base64url());
             } else if (format === "e164") {
-              stringSchema = stringSchema.check(z2.e164());
+              stringSchema = stringSchema.check(z.e164());
             } else if (format === "credit_card") {
-              stringSchema = stringSchema.check(z2.creditCard());
+              stringSchema = stringSchema.check(z.creditCard());
             } else if (format === "iban") {
-              stringSchema = stringSchema.check(z2.iban());
+              stringSchema = stringSchema.check(z.iban());
             } else if (format === "jwt") {
-              stringSchema = stringSchema.check(z2.jwt());
+              stringSchema = stringSchema.check(z.jwt());
             } else if (format === "emoji") {
-              stringSchema = stringSchema.check(z2.emoji());
+              stringSchema = stringSchema.check(z.emoji());
             } else if (format === "nanoid") {
-              stringSchema = stringSchema.check(z2.nanoid());
+              stringSchema = stringSchema.check(z.nanoid());
             } else if (format === "cuid") {
-              stringSchema = stringSchema.check(z2.cuid());
+              stringSchema = stringSchema.check(z.cuid());
             } else if (format === "cuid2") {
-              stringSchema = stringSchema.check(z2.cuid2());
+              stringSchema = stringSchema.check(z.cuid2());
             } else if (format === "ulid") {
-              stringSchema = stringSchema.check(z2.ulid());
+              stringSchema = stringSchema.check(z.ulid());
             } else if (format === "xid") {
-              stringSchema = stringSchema.check(z2.xid());
+              stringSchema = stringSchema.check(z.xid());
             } else if (format === "ksuid") {
-              stringSchema = stringSchema.check(z2.ksuid());
+              stringSchema = stringSchema.check(z.ksuid());
             }
           }
           if (typeof schema.minLength === "number") {
@@ -28893,7 +28893,7 @@ var require_from_json_schema = __commonJS({
         }
         case "number":
         case "integer": {
-          let numberSchema = type === "integer" ? z2.number().int() : z2.number();
+          let numberSchema = type === "integer" ? z.number().int() : z.number();
           if (typeof schema.minimum === "number" && schema.exclusiveMinimum !== true) {
             numberSchema = numberSchema.min(schema.minimum);
           }
@@ -28917,11 +28917,11 @@ var require_from_json_schema = __commonJS({
           break;
         }
         case "boolean": {
-          zodSchema = z2.boolean();
+          zodSchema = z.boolean();
           break;
         }
         case "null": {
-          zodSchema = z2.null();
+          zodSchema = z.null();
           break;
         }
         case "object": {
@@ -28939,22 +28939,22 @@ var require_from_json_schema = __commonJS({
             const looseRecords = [];
             for (const pattern of patternKeys) {
               const patternValue = convertSchema(patternProps[pattern], ctx);
-              const keySchema = z2.string().regex(new RegExp(pattern));
-              looseRecords.push(z2.looseRecord(keySchema, patternValue));
+              const keySchema = z.string().regex(new RegExp(pattern));
+              looseRecords.push(z.looseRecord(keySchema, patternValue));
             }
             const schemasToIntersect = [];
             if (Object.keys(shape).length > 0) {
-              schemasToIntersect.push(z2.object(shape).passthrough());
+              schemasToIntersect.push(z.object(shape).passthrough());
             }
             schemasToIntersect.push(...looseRecords);
             if (schemasToIntersect.length === 0) {
-              zodSchema = z2.object({}).passthrough();
+              zodSchema = z.object({}).passthrough();
             } else if (schemasToIntersect.length === 1) {
               zodSchema = schemasToIntersect[0];
             } else {
-              let result = z2.intersection(schemasToIntersect[0], schemasToIntersect[1]);
+              let result = z.intersection(schemasToIntersect[0], schemasToIntersect[1]);
               for (let i = 2; i < schemasToIntersect.length; i++) {
-                result = z2.intersection(result, schemasToIntersect[i]);
+                result = z.intersection(result, schemasToIntersect[i]);
               }
               zodSchema = result;
             }
@@ -28984,7 +28984,7 @@ var require_from_json_schema = __commonJS({
               });
             }
           } else {
-            const objectSchema = z2.object(shape);
+            const objectSchema = z.object(shape);
             if (schema.additionalProperties === false) {
               zodSchema = objectSchema.strict();
             } else if (additionalSchema) {
@@ -29014,30 +29014,30 @@ var require_from_json_schema = __commonJS({
             const tupleItems = prefixItems.map((item) => convertSchema(item, ctx));
             const positionalItems = applyMinItems(tupleItems, minItems);
             const rest = !Array.isArray(items) ? getTupleRest(items, ctx) : void 0;
-            const tupleSchema = z2.tuple(positionalItems);
+            const tupleSchema = z.tuple(positionalItems);
             zodSchema = rest ? tupleSchema.rest(rest) : tupleSchema;
             if (typeof schema.minItems === "number") {
-              zodSchema = zodSchema.check(z2.minLength(schema.minItems));
+              zodSchema = zodSchema.check(z.minLength(schema.minItems));
             }
             if (typeof schema.maxItems === "number") {
-              zodSchema = zodSchema.check(z2.maxLength(schema.maxItems));
+              zodSchema = zodSchema.check(z.maxLength(schema.maxItems));
             }
           } else if (Array.isArray(items)) {
             const minItems = typeof schema.minItems === "number" ? schema.minItems : 0;
             const tupleItems = items.map((item) => convertSchema(item, ctx));
             const positionalItems = applyMinItems(tupleItems, minItems);
             const rest = getTupleRest(schema.additionalItems, ctx);
-            const tupleSchema = z2.tuple(positionalItems);
+            const tupleSchema = z.tuple(positionalItems);
             zodSchema = rest ? tupleSchema.rest(rest) : tupleSchema;
             if (typeof schema.minItems === "number") {
-              zodSchema = zodSchema.check(z2.minLength(schema.minItems));
+              zodSchema = zodSchema.check(z.minLength(schema.minItems));
             }
             if (typeof schema.maxItems === "number") {
-              zodSchema = zodSchema.check(z2.maxLength(schema.maxItems));
+              zodSchema = zodSchema.check(z.maxLength(schema.maxItems));
             }
           } else if (items !== void 0) {
             const element = convertSchema(items, ctx);
-            let arraySchema = z2.array(element);
+            let arraySchema = z.array(element);
             if (typeof schema.minItems === "number") {
               arraySchema = arraySchema.min(schema.minItems);
             }
@@ -29046,7 +29046,7 @@ var require_from_json_schema = __commonJS({
             }
             zodSchema = arraySchema;
           } else {
-            zodSchema = z2.array(z2.any());
+            zodSchema = z.array(z.any());
           }
           if (schema.uniqueItems === true || schema.contains !== void 0) {
             zodSchema = checkArrayGuards(zodSchema, {
@@ -29065,37 +29065,37 @@ var require_from_json_schema = __commonJS({
     }
     function convertSchema(schema, ctx) {
       if (typeof schema === "boolean") {
-        return schema ? z2.any() : z2.never();
+        return schema ? z.any() : z.never();
       }
       let baseSchema = convertBaseSchema(schema, ctx);
       const hasExplicitType = schema.type || schema.enum !== void 0 || schema.const !== void 0;
       if (schema.anyOf && Array.isArray(schema.anyOf)) {
         const options = schema.anyOf.map((s) => convertSchema(s, ctx));
-        const anyOfUnion = z2.union(options);
-        baseSchema = hasExplicitType ? z2.intersection(baseSchema, anyOfUnion) : anyOfUnion;
+        const anyOfUnion = z.union(options);
+        baseSchema = hasExplicitType ? z.intersection(baseSchema, anyOfUnion) : anyOfUnion;
       }
       if (schema.oneOf && Array.isArray(schema.oneOf)) {
         const options = schema.oneOf.map((s) => convertSchema(s, ctx));
-        const oneOfUnion = z2.xor(options);
-        baseSchema = hasExplicitType ? z2.intersection(baseSchema, oneOfUnion) : oneOfUnion;
+        const oneOfUnion = z.xor(options);
+        baseSchema = hasExplicitType ? z.intersection(baseSchema, oneOfUnion) : oneOfUnion;
       }
       if (schema.allOf && Array.isArray(schema.allOf)) {
         if (schema.allOf.length === 0) {
-          baseSchema = hasExplicitType ? baseSchema : z2.any();
+          baseSchema = hasExplicitType ? baseSchema : z.any();
         } else {
           let result = hasExplicitType ? baseSchema : convertSchema(schema.allOf[0], ctx);
           const startIdx = hasExplicitType ? 0 : 1;
           for (let i = startIdx; i < schema.allOf.length; i++) {
-            result = z2.intersection(result, convertSchema(schema.allOf[i], ctx));
+            result = z.intersection(result, convertSchema(schema.allOf[i], ctx));
           }
           baseSchema = result;
         }
       }
       if (schema.nullable === true && ctx.version === "openapi-3.0") {
-        baseSchema = z2.nullable(baseSchema);
+        baseSchema = z.nullable(baseSchema);
       }
       if (schema.readOnly === true) {
-        baseSchema = z2.readonly(baseSchema);
+        baseSchema = z.readonly(baseSchema);
       }
       if (schema.default !== void 0) {
         baseSchema = baseSchema.default(schema.default);
@@ -29146,7 +29146,7 @@ var require_from_json_schema = __commonJS({
     }
     function fromJSONSchema(schema, params) {
       if (typeof schema === "boolean") {
-        return schema ? z2.any() : z2.never();
+        return schema ? z.any() : z.never();
       }
       let normalized;
       try {
@@ -29608,9 +29608,9 @@ var require_classic = __commonJS({
     };
     Object.defineProperty(exports2, "__esModule", { value: true });
     exports2.default = exports2.z = void 0;
-    var z2 = __importStar(require_external3());
-    exports2.z = z2;
-    exports2.default = z2;
+    var z = __importStar(require_external3());
+    exports2.z = z;
+    exports2.default = z;
     __exportStar(require_external3(), exports2);
     (function() {
       var keys = Object.getOwnPropertyNames(exports2);
@@ -29727,32 +29727,32 @@ var require_types2 = __commonJS({
     exports2.UrlElicitationRequiredError = exports2.McpError = exports2.ServerResultSchema = exports2.ServerNotificationSchema = exports2.ServerRequestSchema = exports2.ClientResultSchema = exports2.ClientNotificationSchema = exports2.ClientRequestSchema = exports2.RootsListChangedNotificationSchema = exports2.ListRootsResultSchema = exports2.ListRootsRequestSchema = exports2.RootSchema = exports2.CompleteResultSchema = exports2.CompleteRequestSchema = exports2.CompleteRequestParamsSchema = exports2.PromptReferenceSchema = exports2.ResourceReferenceSchema = exports2.ResourceTemplateReferenceSchema = exports2.ElicitResultSchema = void 0;
     exports2.assertCompleteRequestPrompt = assertCompleteRequestPrompt;
     exports2.assertCompleteRequestResourceTemplate = assertCompleteRequestResourceTemplate;
-    var z2 = __importStar(require_v4());
+    var z = __importStar(require_v4());
     exports2.LATEST_PROTOCOL_VERSION = "2025-11-25";
     exports2.DEFAULT_NEGOTIATED_PROTOCOL_VERSION = "2025-03-26";
     exports2.SUPPORTED_PROTOCOL_VERSIONS = [exports2.LATEST_PROTOCOL_VERSION, "2025-06-18", "2025-03-26", "2024-11-05", "2024-10-07"];
     exports2.RELATED_TASK_META_KEY = "io.modelcontextprotocol/related-task";
     exports2.JSONRPC_VERSION = "2.0";
-    var AssertObjectSchema = z2.custom((v) => v !== null && (typeof v === "object" || typeof v === "function"));
-    exports2.ProgressTokenSchema = z2.union([z2.string(), z2.number().int()]);
-    exports2.CursorSchema = z2.string();
-    exports2.TaskCreationParamsSchema = z2.looseObject({
+    var AssertObjectSchema = z.custom((v) => v !== null && (typeof v === "object" || typeof v === "function"));
+    exports2.ProgressTokenSchema = z.union([z.string(), z.number().int()]);
+    exports2.CursorSchema = z.string();
+    exports2.TaskCreationParamsSchema = z.looseObject({
       /**
        * Requested duration in milliseconds to retain task from creation.
        */
-      ttl: z2.number().optional(),
+      ttl: z.number().optional(),
       /**
        * Time in milliseconds to wait between task status requests.
        */
-      pollInterval: z2.number().optional()
+      pollInterval: z.number().optional()
     });
-    exports2.TaskMetadataSchema = z2.object({
-      ttl: z2.number().optional()
+    exports2.TaskMetadataSchema = z.object({
+      ttl: z.number().optional()
     });
-    exports2.RelatedTaskMetadataSchema = z2.object({
-      taskId: z2.string()
+    exports2.RelatedTaskMetadataSchema = z.object({
+      taskId: z.string()
     });
-    var RequestMetaSchema = z2.looseObject({
+    var RequestMetaSchema = z.looseObject({
       /**
        * If specified, the caller is requesting out-of-band progress notifications for this request (as represented by notifications/progress). The value of this parameter is an opaque token that will be attached to any subsequent notifications. The receiver is not obligated to provide these notifications.
        */
@@ -29762,7 +29762,7 @@ var require_types2 = __commonJS({
        */
       [exports2.RELATED_TASK_META_KEY]: exports2.RelatedTaskMetadataSchema.optional()
     });
-    var BaseRequestParamsSchema = z2.object({
+    var BaseRequestParamsSchema = z.object({
       /**
        * See [General fields: `_meta`](/specification/draft/basic/index#meta) for notes on `_meta` usage.
        */
@@ -29781,44 +29781,44 @@ var require_types2 = __commonJS({
     });
     var isTaskAugmentedRequestParams = (value) => exports2.TaskAugmentedRequestParamsSchema.safeParse(value).success;
     exports2.isTaskAugmentedRequestParams = isTaskAugmentedRequestParams;
-    exports2.RequestSchema = z2.object({
-      method: z2.string(),
+    exports2.RequestSchema = z.object({
+      method: z.string(),
       params: BaseRequestParamsSchema.loose().optional()
     });
-    var NotificationsParamsSchema = z2.object({
+    var NotificationsParamsSchema = z.object({
       /**
        * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
        * for notes on _meta usage.
        */
       _meta: RequestMetaSchema.optional()
     });
-    exports2.NotificationSchema = z2.object({
-      method: z2.string(),
+    exports2.NotificationSchema = z.object({
+      method: z.string(),
       params: NotificationsParamsSchema.loose().optional()
     });
-    exports2.ResultSchema = z2.looseObject({
+    exports2.ResultSchema = z.looseObject({
       /**
        * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
        * for notes on _meta usage.
        */
       _meta: RequestMetaSchema.optional()
     });
-    exports2.RequestIdSchema = z2.union([z2.string(), z2.number().int()]);
-    exports2.JSONRPCRequestSchema = z2.object({
-      jsonrpc: z2.literal(exports2.JSONRPC_VERSION),
+    exports2.RequestIdSchema = z.union([z.string(), z.number().int()]);
+    exports2.JSONRPCRequestSchema = z.object({
+      jsonrpc: z.literal(exports2.JSONRPC_VERSION),
       id: exports2.RequestIdSchema,
       ...exports2.RequestSchema.shape
     }).strict();
     var isJSONRPCRequest = (value) => exports2.JSONRPCRequestSchema.safeParse(value).success;
     exports2.isJSONRPCRequest = isJSONRPCRequest;
-    exports2.JSONRPCNotificationSchema = z2.object({
-      jsonrpc: z2.literal(exports2.JSONRPC_VERSION),
+    exports2.JSONRPCNotificationSchema = z.object({
+      jsonrpc: z.literal(exports2.JSONRPC_VERSION),
       ...exports2.NotificationSchema.shape
     }).strict();
     var isJSONRPCNotification = (value) => exports2.JSONRPCNotificationSchema.safeParse(value).success;
     exports2.isJSONRPCNotification = isJSONRPCNotification;
-    exports2.JSONRPCResultResponseSchema = z2.object({
-      jsonrpc: z2.literal(exports2.JSONRPC_VERSION),
+    exports2.JSONRPCResultResponseSchema = z.object({
+      jsonrpc: z.literal(exports2.JSONRPC_VERSION),
       id: exports2.RequestIdSchema,
       result: exports2.ResultSchema
     }).strict();
@@ -29836,35 +29836,35 @@ var require_types2 = __commonJS({
       ErrorCode2[ErrorCode2["InternalError"] = -32603] = "InternalError";
       ErrorCode2[ErrorCode2["UrlElicitationRequired"] = -32042] = "UrlElicitationRequired";
     })(ErrorCode || (exports2.ErrorCode = ErrorCode = {}));
-    exports2.JSONRPCErrorResponseSchema = z2.object({
-      jsonrpc: z2.literal(exports2.JSONRPC_VERSION),
+    exports2.JSONRPCErrorResponseSchema = z.object({
+      jsonrpc: z.literal(exports2.JSONRPC_VERSION),
       id: exports2.RequestIdSchema.optional(),
-      error: z2.object({
+      error: z.object({
         /**
          * The error type that occurred.
          */
-        code: z2.number().int(),
+        code: z.number().int(),
         /**
          * A short description of the error. The message SHOULD be limited to a concise single sentence.
          */
-        message: z2.string(),
+        message: z.string(),
         /**
          * Additional information about the error. The value of this member is defined by the sender (e.g. detailed error information, nested errors etc.).
          */
-        data: z2.unknown().optional()
+        data: z.unknown().optional()
       })
     }).strict();
     exports2.JSONRPCErrorSchema = exports2.JSONRPCErrorResponseSchema;
     var isJSONRPCErrorResponse = (value) => exports2.JSONRPCErrorResponseSchema.safeParse(value).success;
     exports2.isJSONRPCErrorResponse = isJSONRPCErrorResponse;
     exports2.isJSONRPCError = exports2.isJSONRPCErrorResponse;
-    exports2.JSONRPCMessageSchema = z2.union([
+    exports2.JSONRPCMessageSchema = z.union([
       exports2.JSONRPCRequestSchema,
       exports2.JSONRPCNotificationSchema,
       exports2.JSONRPCResultResponseSchema,
       exports2.JSONRPCErrorResponseSchema
     ]);
-    exports2.JSONRPCResponseSchema = z2.union([exports2.JSONRPCResultResponseSchema, exports2.JSONRPCErrorResponseSchema]);
+    exports2.JSONRPCResponseSchema = z.union([exports2.JSONRPCResultResponseSchema, exports2.JSONRPCErrorResponseSchema]);
     exports2.EmptyResultSchema = exports2.ResultSchema.strict();
     exports2.CancelledNotificationParamsSchema = NotificationsParamsSchema.extend({
       /**
@@ -29876,28 +29876,28 @@ var require_types2 = __commonJS({
       /**
        * An optional string describing the reason for the cancellation. This MAY be logged or presented to the user.
        */
-      reason: z2.string().optional()
+      reason: z.string().optional()
     });
     exports2.CancelledNotificationSchema = exports2.NotificationSchema.extend({
-      method: z2.literal("notifications/cancelled"),
+      method: z.literal("notifications/cancelled"),
       params: exports2.CancelledNotificationParamsSchema
     });
-    exports2.IconSchema = z2.object({
+    exports2.IconSchema = z.object({
       /**
        * URL or data URI for the icon.
        */
-      src: z2.string(),
+      src: z.string(),
       /**
        * Optional MIME type for the icon.
        */
-      mimeType: z2.string().optional(),
+      mimeType: z.string().optional(),
       /**
        * Optional array of strings that specify sizes at which the icon can be used.
        * Each string should be in WxH format (e.g., `"48x48"`, `"96x96"`) or `"any"` for scalable formats like SVG.
        *
        * If not provided, the client should assume that the icon can be used at any size.
        */
-      sizes: z2.array(z2.string()).optional(),
+      sizes: z.array(z.string()).optional(),
       /**
        * Optional specifier for the theme this icon is designed for. `light` indicates
        * the icon is designed to be used with a light background, and `dark` indicates
@@ -29905,9 +29905,9 @@ var require_types2 = __commonJS({
        *
        * If not provided, the client should assume the icon can be used with any theme.
        */
-      theme: z2.enum(["light", "dark"]).optional()
+      theme: z.enum(["light", "dark"]).optional()
     });
-    exports2.IconsSchema = z2.object({
+    exports2.IconsSchema = z.object({
       /**
        * Optional set of sized icons that the client can display in a user interface.
        *
@@ -29919,11 +29919,11 @@ var require_types2 = __commonJS({
        * - `image/svg+xml` - SVG images (scalable but requires security precautions)
        * - `image/webp` - WebP images (modern, efficient format)
        */
-      icons: z2.array(exports2.IconSchema).optional()
+      icons: z.array(exports2.IconSchema).optional()
     });
-    exports2.BaseMetadataSchema = z2.object({
+    exports2.BaseMetadataSchema = z.object({
       /** Intended for programmatic or logical use, but used as a display name in past specs or fallback */
-      name: z2.string(),
+      name: z.string(),
       /**
        * Intended for UI and end-user contexts — optimized to be human-readable and easily understood,
        * even by those unfamiliar with domain-specific terminology.
@@ -29932,16 +29932,16 @@ var require_types2 = __commonJS({
        * where `annotations.title` should be given precedence over using `name`,
        * if present).
        */
-      title: z2.string().optional()
+      title: z.string().optional()
     });
     exports2.ImplementationSchema = exports2.BaseMetadataSchema.extend({
       ...exports2.BaseMetadataSchema.shape,
       ...exports2.IconsSchema.shape,
-      version: z2.string(),
+      version: z.string(),
       /**
        * An optional URL of the website for this implementation.
        */
-      websiteUrl: z2.string().optional(),
+      websiteUrl: z.string().optional(),
       /**
        * An optional human-readable description of what this implementation does.
        *
@@ -29949,23 +29949,23 @@ var require_types2 = __commonJS({
        * and capabilities. For example, a server might describe the types of resources
        * or tools it provides, while a client might describe its intended use case.
        */
-      description: z2.string().optional()
+      description: z.string().optional()
     });
-    var FormElicitationCapabilitySchema = z2.intersection(z2.object({
-      applyDefaults: z2.boolean().optional()
-    }), z2.record(z2.string(), z2.unknown()));
-    var ElicitationCapabilitySchema = z2.preprocess((value) => {
+    var FormElicitationCapabilitySchema = z.intersection(z.object({
+      applyDefaults: z.boolean().optional()
+    }), z.record(z.string(), z.unknown()));
+    var ElicitationCapabilitySchema = z.preprocess((value) => {
       if (value && typeof value === "object" && !Array.isArray(value)) {
         if (Object.keys(value).length === 0) {
           return { form: {} };
         }
       }
       return value;
-    }, z2.intersection(z2.object({
+    }, z.intersection(z.object({
       form: FormElicitationCapabilitySchema.optional(),
       url: AssertObjectSchema.optional()
-    }), z2.record(z2.string(), z2.unknown()).optional()));
-    exports2.ClientTasksCapabilitySchema = z2.looseObject({
+    }), z.record(z.string(), z.unknown()).optional()));
+    exports2.ClientTasksCapabilitySchema = z.looseObject({
       /**
        * Present if the client supports listing tasks.
        */
@@ -29977,22 +29977,22 @@ var require_types2 = __commonJS({
       /**
        * Capabilities for task creation on specific request types.
        */
-      requests: z2.looseObject({
+      requests: z.looseObject({
         /**
          * Task support for sampling requests.
          */
-        sampling: z2.looseObject({
+        sampling: z.looseObject({
           createMessage: AssertObjectSchema.optional()
         }).optional(),
         /**
          * Task support for elicitation requests.
          */
-        elicitation: z2.looseObject({
+        elicitation: z.looseObject({
           create: AssertObjectSchema.optional()
         }).optional()
       }).optional()
     });
-    exports2.ServerTasksCapabilitySchema = z2.looseObject({
+    exports2.ServerTasksCapabilitySchema = z.looseObject({
       /**
        * Present if the server supports listing tasks.
        */
@@ -30004,24 +30004,24 @@ var require_types2 = __commonJS({
       /**
        * Capabilities for task creation on specific request types.
        */
-      requests: z2.looseObject({
+      requests: z.looseObject({
         /**
          * Task support for tool requests.
          */
-        tools: z2.looseObject({
+        tools: z.looseObject({
           call: AssertObjectSchema.optional()
         }).optional()
       }).optional()
     });
-    exports2.ClientCapabilitiesSchema = z2.object({
+    exports2.ClientCapabilitiesSchema = z.object({
       /**
        * Experimental, non-standard capabilities that the client supports.
        */
-      experimental: z2.record(z2.string(), AssertObjectSchema).optional(),
+      experimental: z.record(z.string(), AssertObjectSchema).optional(),
       /**
        * Present if the client supports sampling from an LLM.
        */
-      sampling: z2.object({
+      sampling: z.object({
         /**
          * Present if the client supports context inclusion via includeContext parameter.
          * If not declared, servers SHOULD only use `includeContext: "none"` (or omit it).
@@ -30039,11 +30039,11 @@ var require_types2 = __commonJS({
       /**
        * Present if the client supports listing roots.
        */
-      roots: z2.object({
+      roots: z.object({
         /**
          * Whether the client supports issuing notifications for changes to the roots list.
          */
-        listChanged: z2.boolean().optional()
+        listChanged: z.boolean().optional()
       }).optional(),
       /**
        * Present if the client supports task creation.
@@ -30052,27 +30052,27 @@ var require_types2 = __commonJS({
       /**
        * Extensions that the client supports. Keys are extension identifiers (vendor-prefix/extension-name).
        */
-      extensions: z2.record(z2.string(), AssertObjectSchema).optional()
+      extensions: z.record(z.string(), AssertObjectSchema).optional()
     });
     exports2.InitializeRequestParamsSchema = BaseRequestParamsSchema.extend({
       /**
        * The latest version of the Model Context Protocol that the client supports. The client MAY decide to support older versions as well.
        */
-      protocolVersion: z2.string(),
+      protocolVersion: z.string(),
       capabilities: exports2.ClientCapabilitiesSchema,
       clientInfo: exports2.ImplementationSchema
     });
     exports2.InitializeRequestSchema = exports2.RequestSchema.extend({
-      method: z2.literal("initialize"),
+      method: z.literal("initialize"),
       params: exports2.InitializeRequestParamsSchema
     });
     var isInitializeRequest = (value) => exports2.InitializeRequestSchema.safeParse(value).success;
     exports2.isInitializeRequest = isInitializeRequest;
-    exports2.ServerCapabilitiesSchema = z2.object({
+    exports2.ServerCapabilitiesSchema = z.object({
       /**
        * Experimental, non-standard capabilities that the server supports.
        */
-      experimental: z2.record(z2.string(), AssertObjectSchema).optional(),
+      experimental: z.record(z.string(), AssertObjectSchema).optional(),
       /**
        * Present if the server supports sending log messages to the client.
        */
@@ -30084,33 +30084,33 @@ var require_types2 = __commonJS({
       /**
        * Present if the server offers any prompt templates.
        */
-      prompts: z2.object({
+      prompts: z.object({
         /**
          * Whether this server supports issuing notifications for changes to the prompt list.
          */
-        listChanged: z2.boolean().optional()
+        listChanged: z.boolean().optional()
       }).optional(),
       /**
        * Present if the server offers any resources to read.
        */
-      resources: z2.object({
+      resources: z.object({
         /**
          * Whether this server supports clients subscribing to resource updates.
          */
-        subscribe: z2.boolean().optional(),
+        subscribe: z.boolean().optional(),
         /**
          * Whether this server supports issuing notifications for changes to the resource list.
          */
-        listChanged: z2.boolean().optional()
+        listChanged: z.boolean().optional()
       }).optional(),
       /**
        * Present if the server offers any tools to call.
        */
-      tools: z2.object({
+      tools: z.object({
         /**
          * Whether this server supports issuing notifications for changes to the tool list.
          */
-        listChanged: z2.boolean().optional()
+        listChanged: z.boolean().optional()
       }).optional(),
       /**
        * Present if the server supports task creation.
@@ -30119,13 +30119,13 @@ var require_types2 = __commonJS({
       /**
        * Extensions that the server supports. Keys are extension identifiers (vendor-prefix/extension-name).
        */
-      extensions: z2.record(z2.string(), AssertObjectSchema).optional()
+      extensions: z.record(z.string(), AssertObjectSchema).optional()
     });
     exports2.InitializeResultSchema = exports2.ResultSchema.extend({
       /**
        * The version of the Model Context Protocol that the server wants to use. This may not match the version that the client requested. If the client cannot support this version, it MUST disconnect.
        */
-      protocolVersion: z2.string(),
+      protocolVersion: z.string(),
       capabilities: exports2.ServerCapabilitiesSchema,
       serverInfo: exports2.ImplementationSchema,
       /**
@@ -30133,33 +30133,33 @@ var require_types2 = __commonJS({
        *
        * This can be used by clients to improve the LLM's understanding of available tools, resources, etc. It can be thought of like a "hint" to the model. For example, this information MAY be added to the system prompt.
        */
-      instructions: z2.string().optional()
+      instructions: z.string().optional()
     });
     exports2.InitializedNotificationSchema = exports2.NotificationSchema.extend({
-      method: z2.literal("notifications/initialized"),
+      method: z.literal("notifications/initialized"),
       params: NotificationsParamsSchema.optional()
     });
     var isInitializedNotification = (value) => exports2.InitializedNotificationSchema.safeParse(value).success;
     exports2.isInitializedNotification = isInitializedNotification;
     exports2.PingRequestSchema = exports2.RequestSchema.extend({
-      method: z2.literal("ping"),
+      method: z.literal("ping"),
       params: BaseRequestParamsSchema.optional()
     });
-    exports2.ProgressSchema = z2.object({
+    exports2.ProgressSchema = z.object({
       /**
        * The progress thus far. This should increase every time progress is made, even if the total is unknown.
        */
-      progress: z2.number(),
+      progress: z.number(),
       /**
        * Total number of items to process (or total progress required), if known.
        */
-      total: z2.optional(z2.number()),
+      total: z.optional(z.number()),
       /**
        * An optional message describing the current progress.
        */
-      message: z2.optional(z2.string())
+      message: z.optional(z.string())
     });
-    exports2.ProgressNotificationParamsSchema = z2.object({
+    exports2.ProgressNotificationParamsSchema = z.object({
       ...NotificationsParamsSchema.shape,
       ...exports2.ProgressSchema.shape,
       /**
@@ -30168,7 +30168,7 @@ var require_types2 = __commonJS({
       progressToken: exports2.ProgressTokenSchema
     });
     exports2.ProgressNotificationSchema = exports2.NotificationSchema.extend({
-      method: z2.literal("notifications/progress"),
+      method: z.literal("notifications/progress"),
       params: exports2.ProgressNotificationParamsSchema
     });
     exports2.PaginatedRequestParamsSchema = BaseRequestParamsSchema.extend({
@@ -30188,86 +30188,86 @@ var require_types2 = __commonJS({
        */
       nextCursor: exports2.CursorSchema.optional()
     });
-    exports2.TaskStatusSchema = z2.enum(["working", "input_required", "completed", "failed", "cancelled"]);
-    exports2.TaskSchema = z2.object({
-      taskId: z2.string(),
+    exports2.TaskStatusSchema = z.enum(["working", "input_required", "completed", "failed", "cancelled"]);
+    exports2.TaskSchema = z.object({
+      taskId: z.string(),
       status: exports2.TaskStatusSchema,
       /**
        * Time in milliseconds to keep task results available after completion.
        * If null, the task has unlimited lifetime until manually cleaned up.
        */
-      ttl: z2.union([z2.number(), z2.null()]),
+      ttl: z.union([z.number(), z.null()]),
       /**
        * ISO 8601 timestamp when the task was created.
        */
-      createdAt: z2.string(),
+      createdAt: z.string(),
       /**
        * ISO 8601 timestamp when the task was last updated.
        */
-      lastUpdatedAt: z2.string(),
-      pollInterval: z2.optional(z2.number()),
+      lastUpdatedAt: z.string(),
+      pollInterval: z.optional(z.number()),
       /**
        * Optional diagnostic message for failed tasks or other status information.
        */
-      statusMessage: z2.optional(z2.string())
+      statusMessage: z.optional(z.string())
     });
     exports2.CreateTaskResultSchema = exports2.ResultSchema.extend({
       task: exports2.TaskSchema
     });
     exports2.TaskStatusNotificationParamsSchema = NotificationsParamsSchema.merge(exports2.TaskSchema);
     exports2.TaskStatusNotificationSchema = exports2.NotificationSchema.extend({
-      method: z2.literal("notifications/tasks/status"),
+      method: z.literal("notifications/tasks/status"),
       params: exports2.TaskStatusNotificationParamsSchema
     });
     exports2.GetTaskRequestSchema = exports2.RequestSchema.extend({
-      method: z2.literal("tasks/get"),
+      method: z.literal("tasks/get"),
       params: BaseRequestParamsSchema.extend({
-        taskId: z2.string()
+        taskId: z.string()
       })
     });
     exports2.GetTaskResultSchema = exports2.ResultSchema.merge(exports2.TaskSchema);
     exports2.GetTaskPayloadRequestSchema = exports2.RequestSchema.extend({
-      method: z2.literal("tasks/result"),
+      method: z.literal("tasks/result"),
       params: BaseRequestParamsSchema.extend({
-        taskId: z2.string()
+        taskId: z.string()
       })
     });
     exports2.GetTaskPayloadResultSchema = exports2.ResultSchema.loose();
     exports2.ListTasksRequestSchema = exports2.PaginatedRequestSchema.extend({
-      method: z2.literal("tasks/list")
+      method: z.literal("tasks/list")
     });
     exports2.ListTasksResultSchema = exports2.PaginatedResultSchema.extend({
-      tasks: z2.array(exports2.TaskSchema)
+      tasks: z.array(exports2.TaskSchema)
     });
     exports2.CancelTaskRequestSchema = exports2.RequestSchema.extend({
-      method: z2.literal("tasks/cancel"),
+      method: z.literal("tasks/cancel"),
       params: BaseRequestParamsSchema.extend({
-        taskId: z2.string()
+        taskId: z.string()
       })
     });
     exports2.CancelTaskResultSchema = exports2.ResultSchema.merge(exports2.TaskSchema);
-    exports2.ResourceContentsSchema = z2.object({
+    exports2.ResourceContentsSchema = z.object({
       /**
        * The URI of this resource.
        */
-      uri: z2.string(),
+      uri: z.string(),
       /**
        * The MIME type of this resource, if known.
        */
-      mimeType: z2.optional(z2.string()),
+      mimeType: z.optional(z.string()),
       /**
        * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
        * for notes on _meta usage.
        */
-      _meta: z2.record(z2.string(), z2.unknown()).optional()
+      _meta: z.record(z.string(), z.unknown()).optional()
     });
     exports2.TextResourceContentsSchema = exports2.ResourceContentsSchema.extend({
       /**
        * The text of the item. This must only be set if the item can actually be represented as text (not binary data).
        */
-      text: z2.string()
+      text: z.string()
     });
-    var Base64Schema = z2.string().refine((val) => {
+    var Base64Schema = z.string().refine((val) => {
       try {
         atob(val);
         return true;
@@ -30281,44 +30281,44 @@ var require_types2 = __commonJS({
        */
       blob: Base64Schema
     });
-    exports2.RoleSchema = z2.enum(["user", "assistant"]);
-    exports2.AnnotationsSchema = z2.object({
+    exports2.RoleSchema = z.enum(["user", "assistant"]);
+    exports2.AnnotationsSchema = z.object({
       /**
        * Intended audience(s) for the resource.
        */
-      audience: z2.array(exports2.RoleSchema).optional(),
+      audience: z.array(exports2.RoleSchema).optional(),
       /**
        * Importance hint for the resource, from 0 (least) to 1 (most).
        */
-      priority: z2.number().min(0).max(1).optional(),
+      priority: z.number().min(0).max(1).optional(),
       /**
        * ISO 8601 timestamp for the most recent modification.
        */
-      lastModified: z2.iso.datetime({ offset: true }).optional()
+      lastModified: z.iso.datetime({ offset: true }).optional()
     });
-    exports2.ResourceSchema = z2.object({
+    exports2.ResourceSchema = z.object({
       ...exports2.BaseMetadataSchema.shape,
       ...exports2.IconsSchema.shape,
       /**
        * The URI of this resource.
        */
-      uri: z2.string(),
+      uri: z.string(),
       /**
        * A description of what this resource represents.
        *
        * This can be used by clients to improve the LLM's understanding of available resources. It can be thought of like a "hint" to the model.
        */
-      description: z2.optional(z2.string()),
+      description: z.optional(z.string()),
       /**
        * The MIME type of this resource, if known.
        */
-      mimeType: z2.optional(z2.string()),
+      mimeType: z.optional(z.string()),
       /**
        * The size of the raw resource content, in bytes (i.e., before base64 encoding or any tokenization), if known.
        *
        * This can be used by Hosts to display file sizes and estimate context window usage.
        */
-      size: z2.optional(z2.number()),
+      size: z.optional(z.number()),
       /**
        * Optional annotations for the client.
        */
@@ -30327,25 +30327,25 @@ var require_types2 = __commonJS({
        * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
        * for notes on _meta usage.
        */
-      _meta: z2.optional(z2.looseObject({}))
+      _meta: z.optional(z.looseObject({}))
     });
-    exports2.ResourceTemplateSchema = z2.object({
+    exports2.ResourceTemplateSchema = z.object({
       ...exports2.BaseMetadataSchema.shape,
       ...exports2.IconsSchema.shape,
       /**
        * A URI template (according to RFC 6570) that can be used to construct resource URIs.
        */
-      uriTemplate: z2.string(),
+      uriTemplate: z.string(),
       /**
        * A description of what this template is for.
        *
        * This can be used by clients to improve the LLM's understanding of available resources. It can be thought of like a "hint" to the model.
        */
-      description: z2.optional(z2.string()),
+      description: z.optional(z.string()),
       /**
        * The MIME type for all resources that match this template. This should only be included if all resources matching this template have the same type.
        */
-      mimeType: z2.optional(z2.string()),
+      mimeType: z.optional(z.string()),
       /**
        * Optional annotations for the client.
        */
@@ -30354,19 +30354,19 @@ var require_types2 = __commonJS({
        * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
        * for notes on _meta usage.
        */
-      _meta: z2.optional(z2.looseObject({}))
+      _meta: z.optional(z.looseObject({}))
     });
     exports2.ListResourcesRequestSchema = exports2.PaginatedRequestSchema.extend({
-      method: z2.literal("resources/list")
+      method: z.literal("resources/list")
     });
     exports2.ListResourcesResultSchema = exports2.PaginatedResultSchema.extend({
-      resources: z2.array(exports2.ResourceSchema)
+      resources: z.array(exports2.ResourceSchema)
     });
     exports2.ListResourceTemplatesRequestSchema = exports2.PaginatedRequestSchema.extend({
-      method: z2.literal("resources/templates/list")
+      method: z.literal("resources/templates/list")
     });
     exports2.ListResourceTemplatesResultSchema = exports2.PaginatedResultSchema.extend({
-      resourceTemplates: z2.array(exports2.ResourceTemplateSchema)
+      resourceTemplates: z.array(exports2.ResourceTemplateSchema)
     });
     exports2.ResourceRequestParamsSchema = BaseRequestParamsSchema.extend({
       /**
@@ -30374,97 +30374,97 @@ var require_types2 = __commonJS({
        *
        * @format uri
        */
-      uri: z2.string()
+      uri: z.string()
     });
     exports2.ReadResourceRequestParamsSchema = exports2.ResourceRequestParamsSchema;
     exports2.ReadResourceRequestSchema = exports2.RequestSchema.extend({
-      method: z2.literal("resources/read"),
+      method: z.literal("resources/read"),
       params: exports2.ReadResourceRequestParamsSchema
     });
     exports2.ReadResourceResultSchema = exports2.ResultSchema.extend({
-      contents: z2.array(z2.union([exports2.TextResourceContentsSchema, exports2.BlobResourceContentsSchema]))
+      contents: z.array(z.union([exports2.TextResourceContentsSchema, exports2.BlobResourceContentsSchema]))
     });
     exports2.ResourceListChangedNotificationSchema = exports2.NotificationSchema.extend({
-      method: z2.literal("notifications/resources/list_changed"),
+      method: z.literal("notifications/resources/list_changed"),
       params: NotificationsParamsSchema.optional()
     });
     exports2.SubscribeRequestParamsSchema = exports2.ResourceRequestParamsSchema;
     exports2.SubscribeRequestSchema = exports2.RequestSchema.extend({
-      method: z2.literal("resources/subscribe"),
+      method: z.literal("resources/subscribe"),
       params: exports2.SubscribeRequestParamsSchema
     });
     exports2.UnsubscribeRequestParamsSchema = exports2.ResourceRequestParamsSchema;
     exports2.UnsubscribeRequestSchema = exports2.RequestSchema.extend({
-      method: z2.literal("resources/unsubscribe"),
+      method: z.literal("resources/unsubscribe"),
       params: exports2.UnsubscribeRequestParamsSchema
     });
     exports2.ResourceUpdatedNotificationParamsSchema = NotificationsParamsSchema.extend({
       /**
        * The URI of the resource that has been updated. This might be a sub-resource of the one that the client actually subscribed to.
        */
-      uri: z2.string()
+      uri: z.string()
     });
     exports2.ResourceUpdatedNotificationSchema = exports2.NotificationSchema.extend({
-      method: z2.literal("notifications/resources/updated"),
+      method: z.literal("notifications/resources/updated"),
       params: exports2.ResourceUpdatedNotificationParamsSchema
     });
-    exports2.PromptArgumentSchema = z2.object({
+    exports2.PromptArgumentSchema = z.object({
       /**
        * The name of the argument.
        */
-      name: z2.string(),
+      name: z.string(),
       /**
        * A human-readable description of the argument.
        */
-      description: z2.optional(z2.string()),
+      description: z.optional(z.string()),
       /**
        * Whether this argument must be provided.
        */
-      required: z2.optional(z2.boolean())
+      required: z.optional(z.boolean())
     });
-    exports2.PromptSchema = z2.object({
+    exports2.PromptSchema = z.object({
       ...exports2.BaseMetadataSchema.shape,
       ...exports2.IconsSchema.shape,
       /**
        * An optional description of what this prompt provides
        */
-      description: z2.optional(z2.string()),
+      description: z.optional(z.string()),
       /**
        * A list of arguments to use for templating the prompt.
        */
-      arguments: z2.optional(z2.array(exports2.PromptArgumentSchema)),
+      arguments: z.optional(z.array(exports2.PromptArgumentSchema)),
       /**
        * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
        * for notes on _meta usage.
        */
-      _meta: z2.optional(z2.looseObject({}))
+      _meta: z.optional(z.looseObject({}))
     });
     exports2.ListPromptsRequestSchema = exports2.PaginatedRequestSchema.extend({
-      method: z2.literal("prompts/list")
+      method: z.literal("prompts/list")
     });
     exports2.ListPromptsResultSchema = exports2.PaginatedResultSchema.extend({
-      prompts: z2.array(exports2.PromptSchema)
+      prompts: z.array(exports2.PromptSchema)
     });
     exports2.GetPromptRequestParamsSchema = BaseRequestParamsSchema.extend({
       /**
        * The name of the prompt or prompt template.
        */
-      name: z2.string(),
+      name: z.string(),
       /**
        * Arguments to use for templating the prompt.
        */
-      arguments: z2.record(z2.string(), z2.string()).optional()
+      arguments: z.record(z.string(), z.string()).optional()
     });
     exports2.GetPromptRequestSchema = exports2.RequestSchema.extend({
-      method: z2.literal("prompts/get"),
+      method: z.literal("prompts/get"),
       params: exports2.GetPromptRequestParamsSchema
     });
-    exports2.TextContentSchema = z2.object({
-      type: z2.literal("text"),
+    exports2.TextContentSchema = z.object({
+      type: z.literal("text"),
       /**
        * The text content of the message.
        */
-      text: z2.string(),
+      text: z.string(),
       /**
        * Optional annotations for the client.
        */
@@ -30473,10 +30473,10 @@ var require_types2 = __commonJS({
        * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
        * for notes on _meta usage.
        */
-      _meta: z2.record(z2.string(), z2.unknown()).optional()
+      _meta: z.record(z.string(), z.unknown()).optional()
     });
-    exports2.ImageContentSchema = z2.object({
-      type: z2.literal("image"),
+    exports2.ImageContentSchema = z.object({
+      type: z.literal("image"),
       /**
        * The base64-encoded image data.
        */
@@ -30484,7 +30484,7 @@ var require_types2 = __commonJS({
       /**
        * The MIME type of the image. Different providers may support different image types.
        */
-      mimeType: z2.string(),
+      mimeType: z.string(),
       /**
        * Optional annotations for the client.
        */
@@ -30493,10 +30493,10 @@ var require_types2 = __commonJS({
        * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
        * for notes on _meta usage.
        */
-      _meta: z2.record(z2.string(), z2.unknown()).optional()
+      _meta: z.record(z.string(), z.unknown()).optional()
     });
-    exports2.AudioContentSchema = z2.object({
-      type: z2.literal("audio"),
+    exports2.AudioContentSchema = z.object({
+      type: z.literal("audio"),
       /**
        * The base64-encoded audio data.
        */
@@ -30504,7 +30504,7 @@ var require_types2 = __commonJS({
       /**
        * The MIME type of the audio. Different providers may support different audio types.
        */
-      mimeType: z2.string(),
+      mimeType: z.string(),
       /**
        * Optional annotations for the client.
        */
@@ -30513,34 +30513,34 @@ var require_types2 = __commonJS({
        * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
        * for notes on _meta usage.
        */
-      _meta: z2.record(z2.string(), z2.unknown()).optional()
+      _meta: z.record(z.string(), z.unknown()).optional()
     });
-    exports2.ToolUseContentSchema = z2.object({
-      type: z2.literal("tool_use"),
+    exports2.ToolUseContentSchema = z.object({
+      type: z.literal("tool_use"),
       /**
        * The name of the tool to invoke.
        * Must match a tool name from the request's tools array.
        */
-      name: z2.string(),
+      name: z.string(),
       /**
        * Unique identifier for this tool call.
        * Used to correlate with ToolResultContent in subsequent messages.
        */
-      id: z2.string(),
+      id: z.string(),
       /**
        * Arguments to pass to the tool.
        * Must conform to the tool's inputSchema.
        */
-      input: z2.record(z2.string(), z2.unknown()),
+      input: z.record(z.string(), z.unknown()),
       /**
        * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
        * for notes on _meta usage.
        */
-      _meta: z2.record(z2.string(), z2.unknown()).optional()
+      _meta: z.record(z.string(), z.unknown()).optional()
     });
-    exports2.EmbeddedResourceSchema = z2.object({
-      type: z2.literal("resource"),
-      resource: z2.union([exports2.TextResourceContentsSchema, exports2.BlobResourceContentsSchema]),
+    exports2.EmbeddedResourceSchema = z.object({
+      type: z.literal("resource"),
+      resource: z.union([exports2.TextResourceContentsSchema, exports2.BlobResourceContentsSchema]),
       /**
        * Optional annotations for the client.
        */
@@ -30549,19 +30549,19 @@ var require_types2 = __commonJS({
        * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
        * for notes on _meta usage.
        */
-      _meta: z2.record(z2.string(), z2.unknown()).optional()
+      _meta: z.record(z.string(), z.unknown()).optional()
     });
     exports2.ResourceLinkSchema = exports2.ResourceSchema.extend({
-      type: z2.literal("resource_link")
+      type: z.literal("resource_link")
     });
-    exports2.ContentBlockSchema = z2.union([
+    exports2.ContentBlockSchema = z.union([
       exports2.TextContentSchema,
       exports2.ImageContentSchema,
       exports2.AudioContentSchema,
       exports2.ResourceLinkSchema,
       exports2.EmbeddedResourceSchema
     ]);
-    exports2.PromptMessageSchema = z2.object({
+    exports2.PromptMessageSchema = z.object({
       role: exports2.RoleSchema,
       content: exports2.ContentBlockSchema
     });
@@ -30569,24 +30569,24 @@ var require_types2 = __commonJS({
       /**
        * An optional description for the prompt.
        */
-      description: z2.string().optional(),
-      messages: z2.array(exports2.PromptMessageSchema)
+      description: z.string().optional(),
+      messages: z.array(exports2.PromptMessageSchema)
     });
     exports2.PromptListChangedNotificationSchema = exports2.NotificationSchema.extend({
-      method: z2.literal("notifications/prompts/list_changed"),
+      method: z.literal("notifications/prompts/list_changed"),
       params: NotificationsParamsSchema.optional()
     });
-    exports2.ToolAnnotationsSchema = z2.object({
+    exports2.ToolAnnotationsSchema = z.object({
       /**
        * A human-readable title for the tool.
        */
-      title: z2.string().optional(),
+      title: z.string().optional(),
       /**
        * If true, the tool does not modify its environment.
        *
        * Default: false
        */
-      readOnlyHint: z2.boolean().optional(),
+      readOnlyHint: z.boolean().optional(),
       /**
        * If true, the tool may perform destructive updates to its environment.
        * If false, the tool performs only additive updates.
@@ -30595,7 +30595,7 @@ var require_types2 = __commonJS({
        *
        * Default: true
        */
-      destructiveHint: z2.boolean().optional(),
+      destructiveHint: z.boolean().optional(),
       /**
        * If true, calling the tool repeatedly with the same arguments
        * will have no additional effect on the its environment.
@@ -30604,7 +30604,7 @@ var require_types2 = __commonJS({
        *
        * Default: false
        */
-      idempotentHint: z2.boolean().optional(),
+      idempotentHint: z.boolean().optional(),
       /**
        * If true, this tool may interact with an "open world" of external
        * entities. If false, the tool's domain of interaction is closed.
@@ -30613,9 +30613,9 @@ var require_types2 = __commonJS({
        *
        * Default: true
        */
-      openWorldHint: z2.boolean().optional()
+      openWorldHint: z.boolean().optional()
     });
-    exports2.ToolExecutionSchema = z2.object({
+    exports2.ToolExecutionSchema = z.object({
       /**
        * Indicates the tool's preference for task-augmented execution.
        * - "required": Clients MUST invoke the tool as a task
@@ -30624,34 +30624,34 @@ var require_types2 = __commonJS({
        *
        * If not present, defaults to "forbidden".
        */
-      taskSupport: z2.enum(["required", "optional", "forbidden"]).optional()
+      taskSupport: z.enum(["required", "optional", "forbidden"]).optional()
     });
-    exports2.ToolSchema = z2.object({
+    exports2.ToolSchema = z.object({
       ...exports2.BaseMetadataSchema.shape,
       ...exports2.IconsSchema.shape,
       /**
        * A human-readable description of the tool.
        */
-      description: z2.string().optional(),
+      description: z.string().optional(),
       /**
        * A JSON Schema 2020-12 object defining the expected parameters for the tool.
        * Must have type: 'object' at the root level per MCP spec.
        */
-      inputSchema: z2.object({
-        type: z2.literal("object"),
-        properties: z2.record(z2.string(), AssertObjectSchema).optional(),
-        required: z2.array(z2.string()).optional()
-      }).catchall(z2.unknown()),
+      inputSchema: z.object({
+        type: z.literal("object"),
+        properties: z.record(z.string(), AssertObjectSchema).optional(),
+        required: z.array(z.string()).optional()
+      }).catchall(z.unknown()),
       /**
        * An optional JSON Schema 2020-12 object defining the structure of the tool's output
        * returned in the structuredContent field of a CallToolResult.
        * Must have type: 'object' at the root level per MCP spec.
        */
-      outputSchema: z2.object({
-        type: z2.literal("object"),
-        properties: z2.record(z2.string(), AssertObjectSchema).optional(),
-        required: z2.array(z2.string()).optional()
-      }).catchall(z2.unknown()).optional(),
+      outputSchema: z.object({
+        type: z.literal("object"),
+        properties: z.record(z.string(), AssertObjectSchema).optional(),
+        required: z.array(z.string()).optional()
+      }).catchall(z.unknown()).optional(),
       /**
        * Optional additional tool information.
        */
@@ -30664,13 +30664,13 @@ var require_types2 = __commonJS({
        * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
        * for notes on _meta usage.
        */
-      _meta: z2.record(z2.string(), z2.unknown()).optional()
+      _meta: z.record(z.string(), z.unknown()).optional()
     });
     exports2.ListToolsRequestSchema = exports2.PaginatedRequestSchema.extend({
-      method: z2.literal("tools/list")
+      method: z.literal("tools/list")
     });
     exports2.ListToolsResultSchema = exports2.PaginatedResultSchema.extend({
-      tools: z2.array(exports2.ToolSchema)
+      tools: z.array(exports2.ToolSchema)
     });
     exports2.CallToolResultSchema = exports2.ResultSchema.extend({
       /**
@@ -30679,13 +30679,13 @@ var require_types2 = __commonJS({
        * If the Tool does not define an outputSchema, this field MUST be present in the result.
        * For backwards compatibility, this field is always present, but it may be empty.
        */
-      content: z2.array(exports2.ContentBlockSchema).default([]),
+      content: z.array(exports2.ContentBlockSchema).default([]),
       /**
        * An object containing structured tool output.
        *
        * If the Tool defines an outputSchema, this field MUST be present in the result, and contain a JSON object that matches the schema.
        */
-      structuredContent: z2.record(z2.string(), z2.unknown()).optional(),
+      structuredContent: z.record(z.string(), z.unknown()).optional(),
       /**
        * Whether the tool call ended in an error.
        *
@@ -30700,30 +30700,30 @@ var require_types2 = __commonJS({
        * server does not support tool calls, or any other exceptional conditions,
        * should be reported as an MCP error response.
        */
-      isError: z2.boolean().optional()
+      isError: z.boolean().optional()
     });
     exports2.CompatibilityCallToolResultSchema = exports2.CallToolResultSchema.or(exports2.ResultSchema.extend({
-      toolResult: z2.unknown()
+      toolResult: z.unknown()
     }));
     exports2.CallToolRequestParamsSchema = exports2.TaskAugmentedRequestParamsSchema.extend({
       /**
        * The name of the tool to call.
        */
-      name: z2.string(),
+      name: z.string(),
       /**
        * Arguments to pass to the tool.
        */
-      arguments: z2.record(z2.string(), z2.unknown()).optional()
+      arguments: z.record(z.string(), z.unknown()).optional()
     });
     exports2.CallToolRequestSchema = exports2.RequestSchema.extend({
-      method: z2.literal("tools/call"),
+      method: z.literal("tools/call"),
       params: exports2.CallToolRequestParamsSchema
     });
     exports2.ToolListChangedNotificationSchema = exports2.NotificationSchema.extend({
-      method: z2.literal("notifications/tools/list_changed"),
+      method: z.literal("notifications/tools/list_changed"),
       params: NotificationsParamsSchema.optional()
     });
-    exports2.ListChangedOptionsBaseSchema = z2.object({
+    exports2.ListChangedOptionsBaseSchema = z.object({
       /**
        * If true, the list will be refreshed automatically when a list changed notification is received.
        * The callback will be called with the updated list.
@@ -30732,7 +30732,7 @@ var require_types2 = __commonJS({
        *
        * @default true
        */
-      autoRefresh: z2.boolean().default(true),
+      autoRefresh: z.boolean().default(true),
       /**
        * Debounce time in milliseconds for list changed notification processing.
        *
@@ -30741,9 +30741,9 @@ var require_types2 = __commonJS({
        *
        * @default 300
        */
-      debounceMs: z2.number().int().nonnegative().default(300)
+      debounceMs: z.number().int().nonnegative().default(300)
     });
-    exports2.LoggingLevelSchema = z2.enum(["debug", "info", "notice", "warning", "error", "critical", "alert", "emergency"]);
+    exports2.LoggingLevelSchema = z.enum(["debug", "info", "notice", "warning", "error", "critical", "alert", "emergency"]);
     exports2.SetLevelRequestParamsSchema = BaseRequestParamsSchema.extend({
       /**
        * The level of logging that the client wants to receive from the server. The server should send all logs at this level and higher (i.e., more severe) to the client as notifications/logging/message.
@@ -30751,7 +30751,7 @@ var require_types2 = __commonJS({
       level: exports2.LoggingLevelSchema
     });
     exports2.SetLevelRequestSchema = exports2.RequestSchema.extend({
-      method: z2.literal("logging/setLevel"),
+      method: z.literal("logging/setLevel"),
       params: exports2.SetLevelRequestParamsSchema
     });
     exports2.LoggingMessageNotificationParamsSchema = NotificationsParamsSchema.extend({
@@ -30762,80 +30762,80 @@ var require_types2 = __commonJS({
       /**
        * An optional name of the logger issuing this message.
        */
-      logger: z2.string().optional(),
+      logger: z.string().optional(),
       /**
        * The data to be logged, such as a string message or an object. Any JSON serializable type is allowed here.
        */
-      data: z2.unknown()
+      data: z.unknown()
     });
     exports2.LoggingMessageNotificationSchema = exports2.NotificationSchema.extend({
-      method: z2.literal("notifications/message"),
+      method: z.literal("notifications/message"),
       params: exports2.LoggingMessageNotificationParamsSchema
     });
-    exports2.ModelHintSchema = z2.object({
+    exports2.ModelHintSchema = z.object({
       /**
        * A hint for a model name.
        */
-      name: z2.string().optional()
+      name: z.string().optional()
     });
-    exports2.ModelPreferencesSchema = z2.object({
+    exports2.ModelPreferencesSchema = z.object({
       /**
        * Optional hints to use for model selection.
        */
-      hints: z2.array(exports2.ModelHintSchema).optional(),
+      hints: z.array(exports2.ModelHintSchema).optional(),
       /**
        * How much to prioritize cost when selecting a model.
        */
-      costPriority: z2.number().min(0).max(1).optional(),
+      costPriority: z.number().min(0).max(1).optional(),
       /**
        * How much to prioritize sampling speed (latency) when selecting a model.
        */
-      speedPriority: z2.number().min(0).max(1).optional(),
+      speedPriority: z.number().min(0).max(1).optional(),
       /**
        * How much to prioritize intelligence and capabilities when selecting a model.
        */
-      intelligencePriority: z2.number().min(0).max(1).optional()
+      intelligencePriority: z.number().min(0).max(1).optional()
     });
-    exports2.ToolChoiceSchema = z2.object({
+    exports2.ToolChoiceSchema = z.object({
       /**
        * Controls when tools are used:
        * - "auto": Model decides whether to use tools (default)
        * - "required": Model MUST use at least one tool before completing
        * - "none": Model MUST NOT use any tools
        */
-      mode: z2.enum(["auto", "required", "none"]).optional()
+      mode: z.enum(["auto", "required", "none"]).optional()
     });
-    exports2.ToolResultContentSchema = z2.object({
-      type: z2.literal("tool_result"),
-      toolUseId: z2.string().describe("The unique identifier for the corresponding tool call."),
-      content: z2.array(exports2.ContentBlockSchema).default([]),
-      structuredContent: z2.object({}).loose().optional(),
-      isError: z2.boolean().optional(),
+    exports2.ToolResultContentSchema = z.object({
+      type: z.literal("tool_result"),
+      toolUseId: z.string().describe("The unique identifier for the corresponding tool call."),
+      content: z.array(exports2.ContentBlockSchema).default([]),
+      structuredContent: z.object({}).loose().optional(),
+      isError: z.boolean().optional(),
       /**
        * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
        * for notes on _meta usage.
        */
-      _meta: z2.record(z2.string(), z2.unknown()).optional()
+      _meta: z.record(z.string(), z.unknown()).optional()
     });
-    exports2.SamplingContentSchema = z2.discriminatedUnion("type", [exports2.TextContentSchema, exports2.ImageContentSchema, exports2.AudioContentSchema]);
-    exports2.SamplingMessageContentBlockSchema = z2.discriminatedUnion("type", [
+    exports2.SamplingContentSchema = z.discriminatedUnion("type", [exports2.TextContentSchema, exports2.ImageContentSchema, exports2.AudioContentSchema]);
+    exports2.SamplingMessageContentBlockSchema = z.discriminatedUnion("type", [
       exports2.TextContentSchema,
       exports2.ImageContentSchema,
       exports2.AudioContentSchema,
       exports2.ToolUseContentSchema,
       exports2.ToolResultContentSchema
     ]);
-    exports2.SamplingMessageSchema = z2.object({
+    exports2.SamplingMessageSchema = z.object({
       role: exports2.RoleSchema,
-      content: z2.union([exports2.SamplingMessageContentBlockSchema, z2.array(exports2.SamplingMessageContentBlockSchema)]),
+      content: z.union([exports2.SamplingMessageContentBlockSchema, z.array(exports2.SamplingMessageContentBlockSchema)]),
       /**
        * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
        * for notes on _meta usage.
        */
-      _meta: z2.record(z2.string(), z2.unknown()).optional()
+      _meta: z.record(z.string(), z.unknown()).optional()
     });
     exports2.CreateMessageRequestParamsSchema = exports2.TaskAugmentedRequestParamsSchema.extend({
-      messages: z2.array(exports2.SamplingMessageSchema),
+      messages: z.array(exports2.SamplingMessageSchema),
       /**
        * The server's preferences for which model to select. The client MAY modify or omit this request.
        */
@@ -30843,7 +30843,7 @@ var require_types2 = __commonJS({
       /**
        * An optional system prompt the server wants to use for sampling. The client MAY modify or omit this prompt.
        */
-      systemPrompt: z2.string().optional(),
+      systemPrompt: z.string().optional(),
       /**
        * A request to include context from one or more MCP servers (including the caller), to be attached to the prompt.
        * The client MAY ignore this request.
@@ -30851,15 +30851,15 @@ var require_types2 = __commonJS({
        * Default is "none". Values "thisServer" and "allServers" are soft-deprecated. Servers SHOULD only use these values if the client
        * declares ClientCapabilities.sampling.context. These values may be removed in future spec releases.
        */
-      includeContext: z2.enum(["none", "thisServer", "allServers"]).optional(),
-      temperature: z2.number().optional(),
+      includeContext: z.enum(["none", "thisServer", "allServers"]).optional(),
+      temperature: z.number().optional(),
       /**
        * The requested maximum number of tokens to sample (to prevent runaway completions).
        *
        * The client MAY choose to sample fewer tokens than the requested maximum.
        */
-      maxTokens: z2.number().int(),
-      stopSequences: z2.array(z2.string()).optional(),
+      maxTokens: z.number().int(),
+      stopSequences: z.array(z.string()).optional(),
       /**
        * Optional metadata to pass through to the LLM provider. The format of this metadata is provider-specific.
        */
@@ -30868,7 +30868,7 @@ var require_types2 = __commonJS({
        * Tools that the model may use during generation.
        * The client MUST return an error if this field is provided but ClientCapabilities.sampling.tools is not declared.
        */
-      tools: z2.array(exports2.ToolSchema).optional(),
+      tools: z.array(exports2.ToolSchema).optional(),
       /**
        * Controls how the model uses tools.
        * The client MUST return an error if this field is provided but ClientCapabilities.sampling.tools is not declared.
@@ -30877,14 +30877,14 @@ var require_types2 = __commonJS({
       toolChoice: exports2.ToolChoiceSchema.optional()
     });
     exports2.CreateMessageRequestSchema = exports2.RequestSchema.extend({
-      method: z2.literal("sampling/createMessage"),
+      method: z.literal("sampling/createMessage"),
       params: exports2.CreateMessageRequestParamsSchema
     });
     exports2.CreateMessageResultSchema = exports2.ResultSchema.extend({
       /**
        * The name of the model that generated the message.
        */
-      model: z2.string(),
+      model: z.string(),
       /**
        * The reason why sampling stopped, if known.
        *
@@ -30895,7 +30895,7 @@ var require_types2 = __commonJS({
        *
        * This field is an open string to allow for provider-specific stop reasons.
        */
-      stopReason: z2.optional(z2.enum(["endTurn", "stopSequence", "maxTokens"]).or(z2.string())),
+      stopReason: z.optional(z.enum(["endTurn", "stopSequence", "maxTokens"]).or(z.string())),
       role: exports2.RoleSchema,
       /**
        * Response content. Single content block (text, image, or audio).
@@ -30906,7 +30906,7 @@ var require_types2 = __commonJS({
       /**
        * The name of the model that generated the message.
        */
-      model: z2.string(),
+      model: z.string(),
       /**
        * The reason why sampling stopped, if known.
        *
@@ -30918,144 +30918,144 @@ var require_types2 = __commonJS({
        *
        * This field is an open string to allow for provider-specific stop reasons.
        */
-      stopReason: z2.optional(z2.enum(["endTurn", "stopSequence", "maxTokens", "toolUse"]).or(z2.string())),
+      stopReason: z.optional(z.enum(["endTurn", "stopSequence", "maxTokens", "toolUse"]).or(z.string())),
       role: exports2.RoleSchema,
       /**
        * Response content. May be a single block or array. May include ToolUseContent if stopReason is "toolUse".
        */
-      content: z2.union([exports2.SamplingMessageContentBlockSchema, z2.array(exports2.SamplingMessageContentBlockSchema)])
+      content: z.union([exports2.SamplingMessageContentBlockSchema, z.array(exports2.SamplingMessageContentBlockSchema)])
     });
-    exports2.BooleanSchemaSchema = z2.object({
-      type: z2.literal("boolean"),
-      title: z2.string().optional(),
-      description: z2.string().optional(),
-      default: z2.boolean().optional()
+    exports2.BooleanSchemaSchema = z.object({
+      type: z.literal("boolean"),
+      title: z.string().optional(),
+      description: z.string().optional(),
+      default: z.boolean().optional()
     });
-    exports2.StringSchemaSchema = z2.object({
-      type: z2.literal("string"),
-      title: z2.string().optional(),
-      description: z2.string().optional(),
-      minLength: z2.number().optional(),
-      maxLength: z2.number().optional(),
-      format: z2.enum(["email", "uri", "date", "date-time"]).optional(),
-      default: z2.string().optional()
+    exports2.StringSchemaSchema = z.object({
+      type: z.literal("string"),
+      title: z.string().optional(),
+      description: z.string().optional(),
+      minLength: z.number().optional(),
+      maxLength: z.number().optional(),
+      format: z.enum(["email", "uri", "date", "date-time"]).optional(),
+      default: z.string().optional()
     });
-    exports2.NumberSchemaSchema = z2.object({
-      type: z2.enum(["number", "integer"]),
-      title: z2.string().optional(),
-      description: z2.string().optional(),
-      minimum: z2.number().optional(),
-      maximum: z2.number().optional(),
-      default: z2.number().optional()
+    exports2.NumberSchemaSchema = z.object({
+      type: z.enum(["number", "integer"]),
+      title: z.string().optional(),
+      description: z.string().optional(),
+      minimum: z.number().optional(),
+      maximum: z.number().optional(),
+      default: z.number().optional()
     });
-    exports2.UntitledSingleSelectEnumSchemaSchema = z2.object({
-      type: z2.literal("string"),
-      title: z2.string().optional(),
-      description: z2.string().optional(),
-      enum: z2.array(z2.string()),
-      default: z2.string().optional()
+    exports2.UntitledSingleSelectEnumSchemaSchema = z.object({
+      type: z.literal("string"),
+      title: z.string().optional(),
+      description: z.string().optional(),
+      enum: z.array(z.string()),
+      default: z.string().optional()
     });
-    exports2.TitledSingleSelectEnumSchemaSchema = z2.object({
-      type: z2.literal("string"),
-      title: z2.string().optional(),
-      description: z2.string().optional(),
-      oneOf: z2.array(z2.object({
-        const: z2.string(),
-        title: z2.string()
+    exports2.TitledSingleSelectEnumSchemaSchema = z.object({
+      type: z.literal("string"),
+      title: z.string().optional(),
+      description: z.string().optional(),
+      oneOf: z.array(z.object({
+        const: z.string(),
+        title: z.string()
       })),
-      default: z2.string().optional()
+      default: z.string().optional()
     });
-    exports2.LegacyTitledEnumSchemaSchema = z2.object({
-      type: z2.literal("string"),
-      title: z2.string().optional(),
-      description: z2.string().optional(),
-      enum: z2.array(z2.string()),
-      enumNames: z2.array(z2.string()).optional(),
-      default: z2.string().optional()
+    exports2.LegacyTitledEnumSchemaSchema = z.object({
+      type: z.literal("string"),
+      title: z.string().optional(),
+      description: z.string().optional(),
+      enum: z.array(z.string()),
+      enumNames: z.array(z.string()).optional(),
+      default: z.string().optional()
     });
-    exports2.SingleSelectEnumSchemaSchema = z2.union([exports2.UntitledSingleSelectEnumSchemaSchema, exports2.TitledSingleSelectEnumSchemaSchema]);
-    exports2.UntitledMultiSelectEnumSchemaSchema = z2.object({
-      type: z2.literal("array"),
-      title: z2.string().optional(),
-      description: z2.string().optional(),
-      minItems: z2.number().optional(),
-      maxItems: z2.number().optional(),
-      items: z2.object({
-        type: z2.literal("string"),
-        enum: z2.array(z2.string())
+    exports2.SingleSelectEnumSchemaSchema = z.union([exports2.UntitledSingleSelectEnumSchemaSchema, exports2.TitledSingleSelectEnumSchemaSchema]);
+    exports2.UntitledMultiSelectEnumSchemaSchema = z.object({
+      type: z.literal("array"),
+      title: z.string().optional(),
+      description: z.string().optional(),
+      minItems: z.number().optional(),
+      maxItems: z.number().optional(),
+      items: z.object({
+        type: z.literal("string"),
+        enum: z.array(z.string())
       }),
-      default: z2.array(z2.string()).optional()
+      default: z.array(z.string()).optional()
     });
-    exports2.TitledMultiSelectEnumSchemaSchema = z2.object({
-      type: z2.literal("array"),
-      title: z2.string().optional(),
-      description: z2.string().optional(),
-      minItems: z2.number().optional(),
-      maxItems: z2.number().optional(),
-      items: z2.object({
-        anyOf: z2.array(z2.object({
-          const: z2.string(),
-          title: z2.string()
+    exports2.TitledMultiSelectEnumSchemaSchema = z.object({
+      type: z.literal("array"),
+      title: z.string().optional(),
+      description: z.string().optional(),
+      minItems: z.number().optional(),
+      maxItems: z.number().optional(),
+      items: z.object({
+        anyOf: z.array(z.object({
+          const: z.string(),
+          title: z.string()
         }))
       }),
-      default: z2.array(z2.string()).optional()
+      default: z.array(z.string()).optional()
     });
-    exports2.MultiSelectEnumSchemaSchema = z2.union([exports2.UntitledMultiSelectEnumSchemaSchema, exports2.TitledMultiSelectEnumSchemaSchema]);
-    exports2.EnumSchemaSchema = z2.union([exports2.LegacyTitledEnumSchemaSchema, exports2.SingleSelectEnumSchemaSchema, exports2.MultiSelectEnumSchemaSchema]);
-    exports2.PrimitiveSchemaDefinitionSchema = z2.union([exports2.EnumSchemaSchema, exports2.BooleanSchemaSchema, exports2.StringSchemaSchema, exports2.NumberSchemaSchema]);
+    exports2.MultiSelectEnumSchemaSchema = z.union([exports2.UntitledMultiSelectEnumSchemaSchema, exports2.TitledMultiSelectEnumSchemaSchema]);
+    exports2.EnumSchemaSchema = z.union([exports2.LegacyTitledEnumSchemaSchema, exports2.SingleSelectEnumSchemaSchema, exports2.MultiSelectEnumSchemaSchema]);
+    exports2.PrimitiveSchemaDefinitionSchema = z.union([exports2.EnumSchemaSchema, exports2.BooleanSchemaSchema, exports2.StringSchemaSchema, exports2.NumberSchemaSchema]);
     exports2.ElicitRequestFormParamsSchema = exports2.TaskAugmentedRequestParamsSchema.extend({
       /**
        * The elicitation mode.
        *
        * Optional for backward compatibility. Clients MUST treat missing mode as "form".
        */
-      mode: z2.literal("form").optional(),
+      mode: z.literal("form").optional(),
       /**
        * The message to present to the user describing what information is being requested.
        */
-      message: z2.string(),
+      message: z.string(),
       /**
        * A restricted subset of JSON Schema.
        * Only top-level properties are allowed, without nesting.
        */
-      requestedSchema: z2.object({
-        type: z2.literal("object"),
-        properties: z2.record(z2.string(), exports2.PrimitiveSchemaDefinitionSchema),
-        required: z2.array(z2.string()).optional()
+      requestedSchema: z.object({
+        type: z.literal("object"),
+        properties: z.record(z.string(), exports2.PrimitiveSchemaDefinitionSchema),
+        required: z.array(z.string()).optional()
       })
     });
     exports2.ElicitRequestURLParamsSchema = exports2.TaskAugmentedRequestParamsSchema.extend({
       /**
        * The elicitation mode.
        */
-      mode: z2.literal("url"),
+      mode: z.literal("url"),
       /**
        * The message to present to the user explaining why the interaction is needed.
        */
-      message: z2.string(),
+      message: z.string(),
       /**
        * The ID of the elicitation, which must be unique within the context of the server.
        * The client MUST treat this ID as an opaque value.
        */
-      elicitationId: z2.string(),
+      elicitationId: z.string(),
       /**
        * The URL that the user should navigate to.
        */
-      url: z2.string().url()
+      url: z.string().url()
     });
-    exports2.ElicitRequestParamsSchema = z2.union([exports2.ElicitRequestFormParamsSchema, exports2.ElicitRequestURLParamsSchema]);
+    exports2.ElicitRequestParamsSchema = z.union([exports2.ElicitRequestFormParamsSchema, exports2.ElicitRequestURLParamsSchema]);
     exports2.ElicitRequestSchema = exports2.RequestSchema.extend({
-      method: z2.literal("elicitation/create"),
+      method: z.literal("elicitation/create"),
       params: exports2.ElicitRequestParamsSchema
     });
     exports2.ElicitationCompleteNotificationParamsSchema = NotificationsParamsSchema.extend({
       /**
        * The ID of the elicitation that completed.
        */
-      elicitationId: z2.string()
+      elicitationId: z.string()
     });
     exports2.ElicitationCompleteNotificationSchema = exports2.NotificationSchema.extend({
-      method: z2.literal("notifications/elicitation/complete"),
+      method: z.literal("notifications/elicitation/complete"),
       params: exports2.ElicitationCompleteNotificationParamsSchema
     });
     exports2.ElicitResultSchema = exports2.ResultSchema.extend({
@@ -31065,54 +31065,54 @@ var require_types2 = __commonJS({
        * - "decline": User explicitly decline the action
        * - "cancel": User dismissed without making an explicit choice
        */
-      action: z2.enum(["accept", "decline", "cancel"]),
+      action: z.enum(["accept", "decline", "cancel"]),
       /**
        * The submitted form data, only present when action is "accept".
        * Contains values matching the requested schema.
        * Per MCP spec, content is "typically omitted" for decline/cancel actions.
        * We normalize null to undefined for leniency while maintaining type compatibility.
        */
-      content: z2.preprocess((val) => val === null ? void 0 : val, z2.record(z2.string(), z2.union([z2.string(), z2.number(), z2.boolean(), z2.array(z2.string())])).optional())
+      content: z.preprocess((val) => val === null ? void 0 : val, z.record(z.string(), z.union([z.string(), z.number(), z.boolean(), z.array(z.string())])).optional())
     });
-    exports2.ResourceTemplateReferenceSchema = z2.object({
-      type: z2.literal("ref/resource"),
+    exports2.ResourceTemplateReferenceSchema = z.object({
+      type: z.literal("ref/resource"),
       /**
        * The URI or URI template of the resource.
        */
-      uri: z2.string()
+      uri: z.string()
     });
     exports2.ResourceReferenceSchema = exports2.ResourceTemplateReferenceSchema;
-    exports2.PromptReferenceSchema = z2.object({
-      type: z2.literal("ref/prompt"),
+    exports2.PromptReferenceSchema = z.object({
+      type: z.literal("ref/prompt"),
       /**
        * The name of the prompt or prompt template
        */
-      name: z2.string()
+      name: z.string()
     });
     exports2.CompleteRequestParamsSchema = BaseRequestParamsSchema.extend({
-      ref: z2.union([exports2.PromptReferenceSchema, exports2.ResourceTemplateReferenceSchema]),
+      ref: z.union([exports2.PromptReferenceSchema, exports2.ResourceTemplateReferenceSchema]),
       /**
        * The argument's information
        */
-      argument: z2.object({
+      argument: z.object({
         /**
          * The name of the argument
          */
-        name: z2.string(),
+        name: z.string(),
         /**
          * The value of the argument to use for completion matching.
          */
-        value: z2.string()
+        value: z.string()
       }),
-      context: z2.object({
+      context: z.object({
         /**
          * Previously-resolved variables in a URI template or prompt.
          */
-        arguments: z2.record(z2.string(), z2.string()).optional()
+        arguments: z.record(z.string(), z.string()).optional()
       }).optional()
     });
     exports2.CompleteRequestSchema = exports2.RequestSchema.extend({
-      method: z2.literal("completion/complete"),
+      method: z.literal("completion/complete"),
       params: exports2.CompleteRequestParamsSchema
     });
     function assertCompleteRequestPrompt(request) {
@@ -31128,48 +31128,48 @@ var require_types2 = __commonJS({
       void request;
     }
     exports2.CompleteResultSchema = exports2.ResultSchema.extend({
-      completion: z2.looseObject({
+      completion: z.looseObject({
         /**
          * An array of completion values. Must not exceed 100 items.
          */
-        values: z2.array(z2.string()).max(100),
+        values: z.array(z.string()).max(100),
         /**
          * The total number of completion options available. This can exceed the number of values actually sent in the response.
          */
-        total: z2.optional(z2.number().int()),
+        total: z.optional(z.number().int()),
         /**
          * Indicates whether there are additional completion options beyond those provided in the current response, even if the exact total is unknown.
          */
-        hasMore: z2.optional(z2.boolean())
+        hasMore: z.optional(z.boolean())
       })
     });
-    exports2.RootSchema = z2.object({
+    exports2.RootSchema = z.object({
       /**
        * The URI identifying the root. This *must* start with file:// for now.
        */
-      uri: z2.string().startsWith("file://"),
+      uri: z.string().startsWith("file://"),
       /**
        * An optional name for the root.
        */
-      name: z2.string().optional(),
+      name: z.string().optional(),
       /**
        * See [MCP specification](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/47339c03c143bb4ec01a26e721a1b8fe66634ebe/docs/specification/draft/basic/index.mdx#general-fields)
        * for notes on _meta usage.
        */
-      _meta: z2.record(z2.string(), z2.unknown()).optional()
+      _meta: z.record(z.string(), z.unknown()).optional()
     });
     exports2.ListRootsRequestSchema = exports2.RequestSchema.extend({
-      method: z2.literal("roots/list"),
+      method: z.literal("roots/list"),
       params: BaseRequestParamsSchema.optional()
     });
     exports2.ListRootsResultSchema = exports2.ResultSchema.extend({
-      roots: z2.array(exports2.RootSchema)
+      roots: z.array(exports2.RootSchema)
     });
     exports2.RootsListChangedNotificationSchema = exports2.NotificationSchema.extend({
-      method: z2.literal("notifications/roots/list_changed"),
+      method: z.literal("notifications/roots/list_changed"),
       params: NotificationsParamsSchema.optional()
     });
-    exports2.ClientRequestSchema = z2.union([
+    exports2.ClientRequestSchema = z.union([
       exports2.PingRequestSchema,
       exports2.InitializeRequestSchema,
       exports2.CompleteRequestSchema,
@@ -31188,14 +31188,14 @@ var require_types2 = __commonJS({
       exports2.ListTasksRequestSchema,
       exports2.CancelTaskRequestSchema
     ]);
-    exports2.ClientNotificationSchema = z2.union([
+    exports2.ClientNotificationSchema = z.union([
       exports2.CancelledNotificationSchema,
       exports2.ProgressNotificationSchema,
       exports2.InitializedNotificationSchema,
       exports2.RootsListChangedNotificationSchema,
       exports2.TaskStatusNotificationSchema
     ]);
-    exports2.ClientResultSchema = z2.union([
+    exports2.ClientResultSchema = z.union([
       exports2.EmptyResultSchema,
       exports2.CreateMessageResultSchema,
       exports2.CreateMessageResultWithToolsSchema,
@@ -31205,7 +31205,7 @@ var require_types2 = __commonJS({
       exports2.ListTasksResultSchema,
       exports2.CreateTaskResultSchema
     ]);
-    exports2.ServerRequestSchema = z2.union([
+    exports2.ServerRequestSchema = z.union([
       exports2.PingRequestSchema,
       exports2.CreateMessageRequestSchema,
       exports2.ElicitRequestSchema,
@@ -31215,7 +31215,7 @@ var require_types2 = __commonJS({
       exports2.ListTasksRequestSchema,
       exports2.CancelTaskRequestSchema
     ]);
-    exports2.ServerNotificationSchema = z2.union([
+    exports2.ServerNotificationSchema = z.union([
       exports2.CancelledNotificationSchema,
       exports2.ProgressNotificationSchema,
       exports2.LoggingMessageNotificationSchema,
@@ -31226,7 +31226,7 @@ var require_types2 = __commonJS({
       exports2.TaskStatusNotificationSchema,
       exports2.ElicitationCompleteNotificationSchema
     ]);
-    exports2.ServerResultSchema = z2.union([
+    exports2.ServerResultSchema = z.union([
       exports2.EmptyResultSchema,
       exports2.InitializeResultSchema,
       exports2.CompleteResultSchema,
@@ -41679,7 +41679,7 @@ var require_server2 = __commonJS({
     var zod_compat_js_1 = require_zod_compat();
     var server_js_1 = require_server();
     var helpers_js_1 = require_helpers();
-    var Server = class extends protocol_js_1.Protocol {
+    var Server2 = class extends protocol_js_1.Protocol {
       /**
        * Initializes this server with the given name and version information.
        */
@@ -42048,1306 +42048,7 @@ var require_server2 = __commonJS({
         return this.notification({ method: "notifications/prompts/list_changed" });
       }
     };
-    exports2.Server = Server;
-  }
-});
-
-// node_modules/@modelcontextprotocol/sdk/dist/cjs/server/completable.js
-var require_completable = __commonJS({
-  "node_modules/@modelcontextprotocol/sdk/dist/cjs/server/completable.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.McpZodTypeKind = exports2.COMPLETABLE_SYMBOL = void 0;
-    exports2.completable = completable;
-    exports2.isCompletable = isCompletable;
-    exports2.getCompleter = getCompleter;
-    exports2.unwrapCompletable = unwrapCompletable;
-    exports2.COMPLETABLE_SYMBOL = /* @__PURE__ */ Symbol.for("mcp.completable");
-    function completable(schema, complete) {
-      Object.defineProperty(schema, exports2.COMPLETABLE_SYMBOL, {
-        value: { complete },
-        enumerable: false,
-        writable: false,
-        configurable: false
-      });
-      return schema;
-    }
-    function isCompletable(schema) {
-      return !!schema && typeof schema === "object" && exports2.COMPLETABLE_SYMBOL in schema;
-    }
-    function getCompleter(schema) {
-      const meta = schema[exports2.COMPLETABLE_SYMBOL];
-      return meta?.complete;
-    }
-    function unwrapCompletable(schema) {
-      return schema;
-    }
-    var McpZodTypeKind;
-    (function(McpZodTypeKind2) {
-      McpZodTypeKind2["Completable"] = "McpCompletable";
-    })(McpZodTypeKind || (exports2.McpZodTypeKind = McpZodTypeKind = {}));
-  }
-});
-
-// node_modules/@modelcontextprotocol/sdk/dist/cjs/shared/uriTemplate.js
-var require_uriTemplate = __commonJS({
-  "node_modules/@modelcontextprotocol/sdk/dist/cjs/shared/uriTemplate.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.UriTemplate = void 0;
-    var MAX_TEMPLATE_LENGTH = 1e6;
-    var MAX_VARIABLE_LENGTH = 1e6;
-    var MAX_TEMPLATE_EXPRESSIONS = 1e4;
-    var MAX_REGEX_LENGTH = 1e6;
-    var UriTemplate = class _UriTemplate {
-      /**
-       * Returns true if the given string contains any URI template expressions.
-       * A template expression is a sequence of characters enclosed in curly braces,
-       * like {foo} or {?bar}.
-       */
-      static isTemplate(str) {
-        return /\{[^}\s]+\}/.test(str);
-      }
-      static validateLength(str, max, context) {
-        if (str.length > max) {
-          throw new Error(`${context} exceeds maximum length of ${max} characters (got ${str.length})`);
-        }
-      }
-      get variableNames() {
-        return this.parts.flatMap((part) => typeof part === "string" ? [] : part.names);
-      }
-      constructor(template) {
-        _UriTemplate.validateLength(template, MAX_TEMPLATE_LENGTH, "Template");
-        this.template = template;
-        this.parts = this.parse(template);
-      }
-      toString() {
-        return this.template;
-      }
-      parse(template) {
-        const parts = [];
-        let currentText = "";
-        let i = 0;
-        let expressionCount = 0;
-        while (i < template.length) {
-          if (template[i] === "{") {
-            if (currentText) {
-              parts.push(currentText);
-              currentText = "";
-            }
-            const end = template.indexOf("}", i);
-            if (end === -1)
-              throw new Error("Unclosed template expression");
-            expressionCount++;
-            if (expressionCount > MAX_TEMPLATE_EXPRESSIONS) {
-              throw new Error(`Template contains too many expressions (max ${MAX_TEMPLATE_EXPRESSIONS})`);
-            }
-            const expr = template.slice(i + 1, end);
-            const operator = this.getOperator(expr);
-            const exploded = expr.includes("*");
-            const names = this.getNames(expr);
-            const name = names[0];
-            for (const name2 of names) {
-              _UriTemplate.validateLength(name2, MAX_VARIABLE_LENGTH, "Variable name");
-            }
-            parts.push({ name, operator, names, exploded });
-            i = end + 1;
-          } else {
-            currentText += template[i];
-            i++;
-          }
-        }
-        if (currentText) {
-          parts.push(currentText);
-        }
-        return parts;
-      }
-      getOperator(expr) {
-        const operators = ["+", "#", ".", "/", "?", "&"];
-        return operators.find((op) => expr.startsWith(op)) || "";
-      }
-      getNames(expr) {
-        const operator = this.getOperator(expr);
-        return expr.slice(operator.length).split(",").map((name) => name.replace("*", "").trim()).filter((name) => name.length > 0);
-      }
-      encodeValue(value, operator) {
-        _UriTemplate.validateLength(value, MAX_VARIABLE_LENGTH, "Variable value");
-        if (operator === "+" || operator === "#") {
-          return encodeURI(value);
-        }
-        return encodeURIComponent(value);
-      }
-      expandPart(part, variables) {
-        if (part.operator === "?" || part.operator === "&") {
-          const pairs = part.names.map((name) => {
-            const value2 = variables[name];
-            if (value2 === void 0)
-              return "";
-            const encoded2 = Array.isArray(value2) ? value2.map((v) => this.encodeValue(v, part.operator)).join(",") : this.encodeValue(value2.toString(), part.operator);
-            return `${name}=${encoded2}`;
-          }).filter((pair) => pair.length > 0);
-          if (pairs.length === 0)
-            return "";
-          const separator = part.operator === "?" ? "?" : "&";
-          return separator + pairs.join("&");
-        }
-        if (part.names.length > 1) {
-          const values2 = part.names.map((name) => variables[name]).filter((v) => v !== void 0);
-          if (values2.length === 0)
-            return "";
-          return values2.map((v) => Array.isArray(v) ? v[0] : v).join(",");
-        }
-        const value = variables[part.name];
-        if (value === void 0)
-          return "";
-        const values = Array.isArray(value) ? value : [value];
-        const encoded = values.map((v) => this.encodeValue(v, part.operator));
-        switch (part.operator) {
-          case "":
-            return encoded.join(",");
-          case "+":
-            return encoded.join(",");
-          case "#":
-            return "#" + encoded.join(",");
-          case ".":
-            return "." + encoded.join(".");
-          case "/":
-            return "/" + encoded.join("/");
-          default:
-            return encoded.join(",");
-        }
-      }
-      expand(variables) {
-        let result = "";
-        let hasQueryParam = false;
-        for (const part of this.parts) {
-          if (typeof part === "string") {
-            result += part;
-            continue;
-          }
-          const expanded = this.expandPart(part, variables);
-          if (!expanded)
-            continue;
-          if ((part.operator === "?" || part.operator === "&") && hasQueryParam) {
-            result += expanded.replace("?", "&");
-          } else {
-            result += expanded;
-          }
-          if (part.operator === "?" || part.operator === "&") {
-            hasQueryParam = true;
-          }
-        }
-        return result;
-      }
-      escapeRegExp(str) {
-        return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      }
-      partToRegExp(part) {
-        const patterns = [];
-        for (const name2 of part.names) {
-          _UriTemplate.validateLength(name2, MAX_VARIABLE_LENGTH, "Variable name");
-        }
-        if (part.operator === "?" || part.operator === "&") {
-          for (let i = 0; i < part.names.length; i++) {
-            const name2 = part.names[i];
-            const prefix = i === 0 ? "\\" + part.operator : "&";
-            patterns.push({
-              pattern: prefix + this.escapeRegExp(name2) + "=([^&]+)",
-              name: name2
-            });
-          }
-          return patterns;
-        }
-        let pattern;
-        const name = part.name;
-        switch (part.operator) {
-          case "":
-            pattern = part.exploded ? "([^/,]+(?:,[^/,]+)*)" : "([^/,]+)";
-            break;
-          case "+":
-          case "#":
-            pattern = "(.+)";
-            break;
-          case ".":
-            pattern = "\\.([^/,]+)";
-            break;
-          case "/":
-            pattern = "/" + (part.exploded ? "([^/,]+(?:,[^/,]+)*)" : "([^/,]+)");
-            break;
-          default:
-            pattern = "([^/]+)";
-        }
-        patterns.push({ pattern, name });
-        return patterns;
-      }
-      match(uri) {
-        _UriTemplate.validateLength(uri, MAX_TEMPLATE_LENGTH, "URI");
-        let pattern = "^";
-        const names = [];
-        for (const part of this.parts) {
-          if (typeof part === "string") {
-            pattern += this.escapeRegExp(part);
-          } else {
-            const patterns = this.partToRegExp(part);
-            for (const { pattern: partPattern, name } of patterns) {
-              pattern += partPattern;
-              names.push({ name, exploded: part.exploded });
-            }
-          }
-        }
-        pattern += "$";
-        _UriTemplate.validateLength(pattern, MAX_REGEX_LENGTH, "Generated regex pattern");
-        const regex = new RegExp(pattern);
-        const match = uri.match(regex);
-        if (!match)
-          return null;
-        const result = {};
-        for (let i = 0; i < names.length; i++) {
-          const { name, exploded } = names[i];
-          const value = match[i + 1];
-          const cleanName = name.replace("*", "");
-          if (exploded && value.includes(",")) {
-            result[cleanName] = value.split(",");
-          } else {
-            result[cleanName] = value;
-          }
-        }
-        return result;
-      }
-    };
-    exports2.UriTemplate = UriTemplate;
-  }
-});
-
-// node_modules/@modelcontextprotocol/sdk/dist/cjs/shared/toolNameValidation.js
-var require_toolNameValidation = __commonJS({
-  "node_modules/@modelcontextprotocol/sdk/dist/cjs/shared/toolNameValidation.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.validateToolName = validateToolName;
-    exports2.issueToolNameWarning = issueToolNameWarning;
-    exports2.validateAndWarnToolName = validateAndWarnToolName;
-    var TOOL_NAME_REGEX = /^[A-Za-z0-9._-]{1,128}$/;
-    function validateToolName(name) {
-      const warnings = [];
-      if (name.length === 0) {
-        return {
-          isValid: false,
-          warnings: ["Tool name cannot be empty"]
-        };
-      }
-      if (name.length > 128) {
-        return {
-          isValid: false,
-          warnings: [`Tool name exceeds maximum length of 128 characters (current: ${name.length})`]
-        };
-      }
-      if (name.includes(" ")) {
-        warnings.push("Tool name contains spaces, which may cause parsing issues");
-      }
-      if (name.includes(",")) {
-        warnings.push("Tool name contains commas, which may cause parsing issues");
-      }
-      if (name.startsWith("-") || name.endsWith("-")) {
-        warnings.push("Tool name starts or ends with a dash, which may cause parsing issues in some contexts");
-      }
-      if (name.startsWith(".") || name.endsWith(".")) {
-        warnings.push("Tool name starts or ends with a dot, which may cause parsing issues in some contexts");
-      }
-      if (!TOOL_NAME_REGEX.test(name)) {
-        const invalidChars = name.split("").filter((char) => !/[A-Za-z0-9._-]/.test(char)).filter((char, index, arr) => arr.indexOf(char) === index);
-        warnings.push(`Tool name contains invalid characters: ${invalidChars.map((c) => `"${c}"`).join(", ")}`, "Allowed characters are: A-Z, a-z, 0-9, underscore (_), dash (-), and dot (.)");
-        return {
-          isValid: false,
-          warnings
-        };
-      }
-      return {
-        isValid: true,
-        warnings
-      };
-    }
-    function issueToolNameWarning(name, warnings) {
-      if (warnings.length > 0) {
-        console.warn(`Tool name validation warning for "${name}":`);
-        for (const warning of warnings) {
-          console.warn(`  - ${warning}`);
-        }
-        console.warn("Tool registration will proceed, but this may cause compatibility issues.");
-        console.warn("Consider updating the tool name to conform to the MCP tool naming standard.");
-        console.warn("See SEP: Specify Format for Tool Names (https://github.com/modelcontextprotocol/modelcontextprotocol/issues/986) for more details.");
-      }
-    }
-    function validateAndWarnToolName(name) {
-      const result = validateToolName(name);
-      issueToolNameWarning(name, result.warnings);
-      return result.isValid;
-    }
-  }
-});
-
-// node_modules/@modelcontextprotocol/sdk/dist/cjs/experimental/tasks/mcp-server.js
-var require_mcp_server = __commonJS({
-  "node_modules/@modelcontextprotocol/sdk/dist/cjs/experimental/tasks/mcp-server.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.ExperimentalMcpServerTasks = void 0;
-    var ExperimentalMcpServerTasks = class {
-      constructor(_mcpServer) {
-        this._mcpServer = _mcpServer;
-      }
-      registerToolTask(name, config, handler) {
-        const execution = { taskSupport: "required", ...config.execution };
-        if (execution.taskSupport === "forbidden") {
-          throw new Error(`Cannot register task-based tool '${name}' with taskSupport 'forbidden'. Use registerTool() instead.`);
-        }
-        const mcpServerInternal = this._mcpServer;
-        return mcpServerInternal._createRegisteredTool(name, config.title, config.description, config.inputSchema, config.outputSchema, config.annotations, execution, config._meta, handler);
-      }
-    };
-    exports2.ExperimentalMcpServerTasks = ExperimentalMcpServerTasks;
-  }
-});
-
-// node_modules/zod/index.cjs
-var require_zod = __commonJS({
-  "node_modules/zod/index.cjs"(exports2) {
-    "use strict";
-    var __createBinding = exports2 && exports2.__createBinding || (Object.create ? (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      var desc = Object.getOwnPropertyDescriptor(m, k);
-      if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-        desc = { enumerable: true, get: function() {
-          return m[k];
-        } };
-      }
-      Object.defineProperty(o, k2, desc);
-    }) : (function(o, m, k, k2) {
-      if (k2 === void 0) k2 = k;
-      o[k2] = m[k];
-    }));
-    var __setModuleDefault = exports2 && exports2.__setModuleDefault || (Object.create ? (function(o, v) {
-      Object.defineProperty(o, "default", { enumerable: true, value: v });
-    }) : function(o, v) {
-      o["default"] = v;
-    });
-    var __importStar = exports2 && exports2.__importStar || function(mod) {
-      if (mod && mod.__esModule) return mod;
-      var result = {};
-      if (mod != null) {
-        for (var k in mod) if (k !== "default" && Object.prototype.hasOwnProperty.call(mod, k)) __createBinding(result, mod, k);
-      }
-      __setModuleDefault(result, mod);
-      return result;
-    };
-    var __exportStar = exports2 && exports2.__exportStar || function(m, exports3) {
-      for (var p in m) if (p !== "default" && !Object.prototype.hasOwnProperty.call(exports3, p)) __createBinding(exports3, m, p);
-    };
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.default = exports2.z = void 0;
-    var z2 = __importStar(require_external3());
-    exports2.z = z2;
-    exports2.default = z2;
-    __exportStar(require_external3(), exports2);
-    (function() {
-      var keys = Object.getOwnPropertyNames(exports2);
-      for (var i = 0; i < keys.length; i++) {
-        var desc = Object.getOwnPropertyDescriptor(exports2, keys[i]);
-        if (!desc || !desc.get || !desc.configurable) continue;
-        var value;
-        try {
-          value = desc.get();
-        } catch (e) {
-          continue;
-        }
-        if (value === void 0) continue;
-        Object.defineProperty(exports2, keys[i], { value, writable: false, enumerable: desc.enumerable, configurable: false });
-      }
-      Object.freeze(exports2);
-    })();
-  }
-});
-
-// node_modules/@modelcontextprotocol/sdk/dist/cjs/server/mcp.js
-var require_mcp = __commonJS({
-  "node_modules/@modelcontextprotocol/sdk/dist/cjs/server/mcp.js"(exports2) {
-    "use strict";
-    Object.defineProperty(exports2, "__esModule", { value: true });
-    exports2.ResourceTemplate = exports2.McpServer = void 0;
-    var index_js_1 = require_server2();
-    var zod_compat_js_1 = require_zod_compat();
-    var zod_json_schema_compat_js_1 = require_zod_json_schema_compat();
-    var types_js_1 = require_types2();
-    var completable_js_1 = require_completable();
-    var uriTemplate_js_1 = require_uriTemplate();
-    var toolNameValidation_js_1 = require_toolNameValidation();
-    var mcp_server_js_1 = require_mcp_server();
-    var zod_1 = require_zod();
-    function toolInputElementCount(value, max) {
-      let count = 0;
-      const stack = [value];
-      while (stack.length > 0) {
-        const node = stack.pop();
-        if (node === null || typeof node !== "object")
-          continue;
-        if (Array.isArray(node)) {
-          for (const child of node) {
-            if (++count > max)
-              return count;
-            if (child !== null && typeof child === "object")
-              stack.push(child);
-          }
-        } else {
-          for (const key in node) {
-            if (!Object.prototype.hasOwnProperty.call(node, key))
-              continue;
-            if (++count > max)
-              return count;
-            const child = node[key];
-            if (child !== null && typeof child === "object")
-              stack.push(child);
-          }
-        }
-      }
-      return count;
-    }
-    function resolveMaxToolInputElements(value) {
-      if (value === void 0 || value === Infinity)
-        return void 0;
-      if (typeof value !== "number" || Number.isNaN(value) || value < 1) {
-        throw new RangeError(`maxToolInputElements must be a number of at least 1, or Infinity, got ${String(value)}`);
-      }
-      return value;
-    }
-    var McpServer2 = class {
-      constructor(serverInfo, options) {
-        this._registeredResources = {};
-        this._registeredResourceTemplates = {};
-        this._registeredTools = {};
-        this._registeredPrompts = {};
-        this._toolHandlersInitialized = false;
-        this._completionHandlerInitialized = false;
-        this._resourceHandlersInitialized = false;
-        this._promptHandlersInitialized = false;
-        this.server = new index_js_1.Server(serverInfo, options);
-        this._maxToolInputElements = resolveMaxToolInputElements(options?.maxToolInputElements);
-        if (options?.capabilities?.tools) {
-          this.setToolRequestHandlers();
-        }
-        if (options?.capabilities?.resources) {
-          this.setResourceRequestHandlers();
-        }
-        if (options?.capabilities?.prompts) {
-          this.setPromptRequestHandlers();
-        }
-      }
-      /**
-       * Access experimental features.
-       *
-       * WARNING: These APIs are experimental and may change without notice.
-       *
-       * @experimental
-       */
-      get experimental() {
-        if (!this._experimental) {
-          this._experimental = {
-            tasks: new mcp_server_js_1.ExperimentalMcpServerTasks(this)
-          };
-        }
-        return this._experimental;
-      }
-      /**
-       * Attaches to the given transport, starts it, and starts listening for messages.
-       *
-       * The `server` object assumes ownership of the Transport, replacing any callbacks that have already been set, and expects that it is the only user of the Transport instance going forward.
-       */
-      async connect(transport) {
-        return await this.server.connect(transport);
-      }
-      /**
-       * Closes the connection.
-       */
-      async close() {
-        await this.server.close();
-      }
-      setToolRequestHandlers() {
-        if (this._toolHandlersInitialized) {
-          return;
-        }
-        this.server.assertCanSetRequestHandler(getMethodValue(types_js_1.ListToolsRequestSchema));
-        this.server.assertCanSetRequestHandler(getMethodValue(types_js_1.CallToolRequestSchema));
-        this.server.registerCapabilities({
-          tools: {
-            listChanged: true
-          }
-        });
-        this.server.setRequestHandler(types_js_1.ListToolsRequestSchema, () => ({
-          tools: Object.entries(this._registeredTools).filter(([, tool]) => tool.enabled).map(([name, tool]) => {
-            const toolDefinition = {
-              name,
-              title: tool.title,
-              description: tool.description,
-              inputSchema: (() => {
-                const obj = (0, zod_compat_js_1.normalizeObjectSchema)(tool.inputSchema);
-                return obj ? (0, zod_json_schema_compat_js_1.toJsonSchemaCompat)(obj, {
-                  strictUnions: true,
-                  pipeStrategy: "input"
-                }) : EMPTY_OBJECT_JSON_SCHEMA;
-              })(),
-              annotations: tool.annotations,
-              execution: tool.execution,
-              _meta: tool._meta
-            };
-            if (tool.outputSchema) {
-              const obj = (0, zod_compat_js_1.normalizeObjectSchema)(tool.outputSchema);
-              if (obj) {
-                toolDefinition.outputSchema = (0, zod_json_schema_compat_js_1.toJsonSchemaCompat)(obj, {
-                  strictUnions: true,
-                  pipeStrategy: "output"
-                });
-              }
-            }
-            return toolDefinition;
-          })
-        }));
-        this.server.setRequestHandler(types_js_1.CallToolRequestSchema, async (request, extra) => {
-          try {
-            const tool = this._registeredTools[request.params.name];
-            if (!tool) {
-              throw new types_js_1.McpError(types_js_1.ErrorCode.InvalidParams, `Tool ${request.params.name} not found`);
-            }
-            if (!tool.enabled) {
-              throw new types_js_1.McpError(types_js_1.ErrorCode.InvalidParams, `Tool ${request.params.name} disabled`);
-            }
-            const isTaskRequest = !!request.params.task;
-            const taskSupport = tool.execution?.taskSupport;
-            const isTaskHandler = "createTask" in tool.handler;
-            if ((taskSupport === "required" || taskSupport === "optional") && !isTaskHandler) {
-              throw new types_js_1.McpError(types_js_1.ErrorCode.InternalError, `Tool ${request.params.name} has taskSupport '${taskSupport}' but was not registered with registerToolTask`);
-            }
-            if (taskSupport === "required" && !isTaskRequest) {
-              throw new types_js_1.McpError(types_js_1.ErrorCode.MethodNotFound, `Tool ${request.params.name} requires task augmentation (taskSupport: 'required')`);
-            }
-            if (taskSupport === "optional" && !isTaskRequest && isTaskHandler) {
-              return await this.handleAutomaticTaskPolling(tool, request, extra);
-            }
-            const args = await this.validateToolInput(tool, request.params.arguments, request.params.name);
-            const result = await this.executeToolHandler(tool, args, extra);
-            if (isTaskRequest) {
-              return result;
-            }
-            await this.validateToolOutput(tool, result, request.params.name);
-            return result;
-          } catch (error) {
-            if (error instanceof types_js_1.McpError) {
-              if (error.code === types_js_1.ErrorCode.UrlElicitationRequired) {
-                throw error;
-              }
-            }
-            return this.createToolError(error instanceof Error ? error.message : String(error));
-          }
-        });
-        this._toolHandlersInitialized = true;
-      }
-      /**
-       * Creates a tool error result.
-       *
-       * @param errorMessage - The error message.
-       * @returns The tool error result.
-       */
-      createToolError(errorMessage) {
-        return {
-          content: [
-            {
-              type: "text",
-              text: errorMessage
-            }
-          ],
-          isError: true
-        };
-      }
-      /**
-       * Validates tool input arguments against the tool's input schema.
-       */
-      async validateToolInput(tool, args, toolName) {
-        if (this._maxToolInputElements !== void 0 && toolInputElementCount(args, this._maxToolInputElements) > this._maxToolInputElements) {
-          throw new types_js_1.McpError(types_js_1.ErrorCode.InvalidParams, `Invalid arguments for tool ${toolName}: arguments contain more than the maximum of ${this._maxToolInputElements} elements`);
-        }
-        if (!tool.inputSchema) {
-          return void 0;
-        }
-        const inputObj = (0, zod_compat_js_1.normalizeObjectSchema)(tool.inputSchema);
-        const schemaToParse = inputObj ?? tool.inputSchema;
-        const parseResult = await (0, zod_compat_js_1.safeParseAsync)(schemaToParse, args ?? {});
-        if (!parseResult.success) {
-          const error = "error" in parseResult ? parseResult.error : "Unknown error";
-          const errorMessage = (0, zod_compat_js_1.getParseErrorMessage)(error);
-          throw new types_js_1.McpError(types_js_1.ErrorCode.InvalidParams, `Input validation error: Invalid arguments for tool ${toolName}: ${errorMessage}`);
-        }
-        return parseResult.data;
-      }
-      /**
-       * Validates tool output against the tool's output schema.
-       */
-      async validateToolOutput(tool, result, toolName) {
-        if (!tool.outputSchema) {
-          return;
-        }
-        if (!("content" in result)) {
-          return;
-        }
-        if (result.isError) {
-          return;
-        }
-        if (!result.structuredContent) {
-          throw new types_js_1.McpError(types_js_1.ErrorCode.InvalidParams, `Output validation error: Tool ${toolName} has an output schema but no structured content was provided`);
-        }
-        const outputObj = (0, zod_compat_js_1.normalizeObjectSchema)(tool.outputSchema);
-        const parseResult = await (0, zod_compat_js_1.safeParseAsync)(outputObj, result.structuredContent);
-        if (!parseResult.success) {
-          const error = "error" in parseResult ? parseResult.error : "Unknown error";
-          const errorMessage = (0, zod_compat_js_1.getParseErrorMessage)(error);
-          throw new types_js_1.McpError(types_js_1.ErrorCode.InvalidParams, `Output validation error: Invalid structured content for tool ${toolName}: ${errorMessage}`);
-        }
-      }
-      /**
-       * Executes a tool handler (either regular or task-based).
-       */
-      async executeToolHandler(tool, args, extra) {
-        const handler = tool.handler;
-        const isTaskHandler = "createTask" in handler;
-        if (isTaskHandler) {
-          if (!extra.taskStore) {
-            throw new Error("No task store provided.");
-          }
-          const taskExtra = { ...extra, taskStore: extra.taskStore };
-          if (tool.inputSchema) {
-            const typedHandler = handler;
-            return await Promise.resolve(typedHandler.createTask(args, taskExtra));
-          } else {
-            const typedHandler = handler;
-            return await Promise.resolve(typedHandler.createTask(taskExtra));
-          }
-        }
-        if (tool.inputSchema) {
-          const typedHandler = handler;
-          return await Promise.resolve(typedHandler(args, extra));
-        } else {
-          const typedHandler = handler;
-          return await Promise.resolve(typedHandler(extra));
-        }
-      }
-      /**
-       * Handles automatic task polling for tools with taskSupport 'optional'.
-       */
-      async handleAutomaticTaskPolling(tool, request, extra) {
-        if (!extra.taskStore) {
-          throw new Error("No task store provided for task-capable tool.");
-        }
-        const args = await this.validateToolInput(tool, request.params.arguments, request.params.name);
-        const handler = tool.handler;
-        const taskExtra = { ...extra, taskStore: extra.taskStore };
-        const createTaskResult = args ? await Promise.resolve(handler.createTask(args, taskExtra)) : (
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          await Promise.resolve(handler.createTask(taskExtra))
-        );
-        const taskId = createTaskResult.task.taskId;
-        let task = createTaskResult.task;
-        const pollInterval = task.pollInterval ?? 5e3;
-        while (task.status !== "completed" && task.status !== "failed" && task.status !== "cancelled") {
-          await new Promise((resolve) => setTimeout(resolve, pollInterval));
-          const updatedTask = await extra.taskStore.getTask(taskId);
-          if (!updatedTask) {
-            throw new types_js_1.McpError(types_js_1.ErrorCode.InternalError, `Task ${taskId} not found during polling`);
-          }
-          task = updatedTask;
-        }
-        return await extra.taskStore.getTaskResult(taskId);
-      }
-      setCompletionRequestHandler() {
-        if (this._completionHandlerInitialized) {
-          return;
-        }
-        this.server.assertCanSetRequestHandler(getMethodValue(types_js_1.CompleteRequestSchema));
-        this.server.registerCapabilities({
-          completions: {}
-        });
-        this.server.setRequestHandler(types_js_1.CompleteRequestSchema, async (request) => {
-          switch (request.params.ref.type) {
-            case "ref/prompt":
-              (0, types_js_1.assertCompleteRequestPrompt)(request);
-              return this.handlePromptCompletion(request, request.params.ref);
-            case "ref/resource":
-              (0, types_js_1.assertCompleteRequestResourceTemplate)(request);
-              return this.handleResourceCompletion(request, request.params.ref);
-            default:
-              throw new types_js_1.McpError(types_js_1.ErrorCode.InvalidParams, `Invalid completion reference: ${request.params.ref}`);
-          }
-        });
-        this._completionHandlerInitialized = true;
-      }
-      async handlePromptCompletion(request, ref) {
-        const prompt = this._registeredPrompts[ref.name];
-        if (!prompt) {
-          throw new types_js_1.McpError(types_js_1.ErrorCode.InvalidParams, `Prompt ${ref.name} not found`);
-        }
-        if (!prompt.enabled) {
-          throw new types_js_1.McpError(types_js_1.ErrorCode.InvalidParams, `Prompt ${ref.name} disabled`);
-        }
-        if (!prompt.argsSchema) {
-          return EMPTY_COMPLETION_RESULT;
-        }
-        const promptShape = (0, zod_compat_js_1.getObjectShape)(prompt.argsSchema);
-        const field = promptShape?.[request.params.argument.name];
-        if (!(0, completable_js_1.isCompletable)(field)) {
-          return EMPTY_COMPLETION_RESULT;
-        }
-        const completer = (0, completable_js_1.getCompleter)(field);
-        if (!completer) {
-          return EMPTY_COMPLETION_RESULT;
-        }
-        const suggestions = await completer(request.params.argument.value, request.params.context);
-        return createCompletionResult(suggestions);
-      }
-      async handleResourceCompletion(request, ref) {
-        const template = Object.values(this._registeredResourceTemplates).find((t) => t.resourceTemplate.uriTemplate.toString() === ref.uri);
-        if (!template) {
-          if (this._registeredResources[ref.uri]) {
-            return EMPTY_COMPLETION_RESULT;
-          }
-          throw new types_js_1.McpError(types_js_1.ErrorCode.InvalidParams, `Resource template ${request.params.ref.uri} not found`);
-        }
-        const completer = template.resourceTemplate.completeCallback(request.params.argument.name);
-        if (!completer) {
-          return EMPTY_COMPLETION_RESULT;
-        }
-        const suggestions = await completer(request.params.argument.value, request.params.context);
-        return createCompletionResult(suggestions);
-      }
-      setResourceRequestHandlers() {
-        if (this._resourceHandlersInitialized) {
-          return;
-        }
-        this.server.assertCanSetRequestHandler(getMethodValue(types_js_1.ListResourcesRequestSchema));
-        this.server.assertCanSetRequestHandler(getMethodValue(types_js_1.ListResourceTemplatesRequestSchema));
-        this.server.assertCanSetRequestHandler(getMethodValue(types_js_1.ReadResourceRequestSchema));
-        this.server.registerCapabilities({
-          resources: {
-            listChanged: true
-          }
-        });
-        this.server.setRequestHandler(types_js_1.ListResourcesRequestSchema, async (request, extra) => {
-          const resources = Object.entries(this._registeredResources).filter(([_, resource]) => resource.enabled).map(([uri, resource]) => ({
-            uri,
-            name: resource.name,
-            ...resource.metadata
-          }));
-          const templateResources = [];
-          for (const template of Object.values(this._registeredResourceTemplates)) {
-            if (!template.resourceTemplate.listCallback) {
-              continue;
-            }
-            const result = await template.resourceTemplate.listCallback(extra);
-            for (const resource of result.resources) {
-              templateResources.push({
-                ...template.metadata,
-                // the defined resource metadata should override the template metadata if present
-                ...resource
-              });
-            }
-          }
-          return { resources: [...resources, ...templateResources] };
-        });
-        this.server.setRequestHandler(types_js_1.ListResourceTemplatesRequestSchema, async () => {
-          const resourceTemplates = Object.entries(this._registeredResourceTemplates).map(([name, template]) => ({
-            name,
-            uriTemplate: template.resourceTemplate.uriTemplate.toString(),
-            ...template.metadata
-          }));
-          return { resourceTemplates };
-        });
-        this.server.setRequestHandler(types_js_1.ReadResourceRequestSchema, async (request, extra) => {
-          const uri = new URL(request.params.uri);
-          const resource = this._registeredResources[uri.toString()];
-          if (resource) {
-            if (!resource.enabled) {
-              throw new types_js_1.McpError(types_js_1.ErrorCode.InvalidParams, `Resource ${uri} disabled`);
-            }
-            return resource.readCallback(uri, extra);
-          }
-          for (const template of Object.values(this._registeredResourceTemplates)) {
-            const variables = template.resourceTemplate.uriTemplate.match(uri.toString());
-            if (variables) {
-              return template.readCallback(uri, variables, extra);
-            }
-          }
-          throw new types_js_1.McpError(types_js_1.ErrorCode.InvalidParams, `Resource ${uri} not found`);
-        });
-        this._resourceHandlersInitialized = true;
-      }
-      setPromptRequestHandlers() {
-        if (this._promptHandlersInitialized) {
-          return;
-        }
-        this.server.assertCanSetRequestHandler(getMethodValue(types_js_1.ListPromptsRequestSchema));
-        this.server.assertCanSetRequestHandler(getMethodValue(types_js_1.GetPromptRequestSchema));
-        this.server.registerCapabilities({
-          prompts: {
-            listChanged: true
-          }
-        });
-        this.server.setRequestHandler(types_js_1.ListPromptsRequestSchema, () => ({
-          prompts: Object.entries(this._registeredPrompts).filter(([, prompt]) => prompt.enabled).map(([name, prompt]) => {
-            return {
-              name,
-              title: prompt.title,
-              description: prompt.description,
-              arguments: prompt.argsSchema ? promptArgumentsFromSchema(prompt.argsSchema) : void 0
-            };
-          })
-        }));
-        this.server.setRequestHandler(types_js_1.GetPromptRequestSchema, async (request, extra) => {
-          const prompt = this._registeredPrompts[request.params.name];
-          if (!prompt) {
-            throw new types_js_1.McpError(types_js_1.ErrorCode.InvalidParams, `Prompt ${request.params.name} not found`);
-          }
-          if (!prompt.enabled) {
-            throw new types_js_1.McpError(types_js_1.ErrorCode.InvalidParams, `Prompt ${request.params.name} disabled`);
-          }
-          if (prompt.argsSchema) {
-            const argsObj = (0, zod_compat_js_1.normalizeObjectSchema)(prompt.argsSchema);
-            const parseResult = await (0, zod_compat_js_1.safeParseAsync)(argsObj, request.params.arguments ?? {});
-            if (!parseResult.success) {
-              const error = "error" in parseResult ? parseResult.error : "Unknown error";
-              const errorMessage = (0, zod_compat_js_1.getParseErrorMessage)(error);
-              throw new types_js_1.McpError(types_js_1.ErrorCode.InvalidParams, `Invalid arguments for prompt ${request.params.name}: ${errorMessage}`);
-            }
-            const args = parseResult.data;
-            const cb = prompt.callback;
-            return await Promise.resolve(cb(args, extra));
-          } else {
-            const cb = prompt.callback;
-            return await Promise.resolve(cb(extra));
-          }
-        });
-        this._promptHandlersInitialized = true;
-      }
-      resource(name, uriOrTemplate, ...rest) {
-        let metadata;
-        if (typeof rest[0] === "object") {
-          metadata = rest.shift();
-        }
-        const readCallback = rest[0];
-        if (typeof uriOrTemplate === "string") {
-          if (this._registeredResources[uriOrTemplate]) {
-            throw new Error(`Resource ${uriOrTemplate} is already registered`);
-          }
-          const registeredResource = this._createRegisteredResource(name, void 0, uriOrTemplate, metadata, readCallback);
-          this.setResourceRequestHandlers();
-          this.sendResourceListChanged();
-          return registeredResource;
-        } else {
-          if (this._registeredResourceTemplates[name]) {
-            throw new Error(`Resource template ${name} is already registered`);
-          }
-          const registeredResourceTemplate = this._createRegisteredResourceTemplate(name, void 0, uriOrTemplate, metadata, readCallback);
-          this.setResourceRequestHandlers();
-          this.sendResourceListChanged();
-          return registeredResourceTemplate;
-        }
-      }
-      registerResource(name, uriOrTemplate, config, readCallback) {
-        if (typeof uriOrTemplate === "string") {
-          if (this._registeredResources[uriOrTemplate]) {
-            throw new Error(`Resource ${uriOrTemplate} is already registered`);
-          }
-          const registeredResource = this._createRegisteredResource(name, config.title, uriOrTemplate, config, readCallback);
-          this.setResourceRequestHandlers();
-          this.sendResourceListChanged();
-          return registeredResource;
-        } else {
-          if (this._registeredResourceTemplates[name]) {
-            throw new Error(`Resource template ${name} is already registered`);
-          }
-          const registeredResourceTemplate = this._createRegisteredResourceTemplate(name, config.title, uriOrTemplate, config, readCallback);
-          this.setResourceRequestHandlers();
-          this.sendResourceListChanged();
-          return registeredResourceTemplate;
-        }
-      }
-      _createRegisteredResource(name, title, uri, metadata, readCallback) {
-        const registeredResource = {
-          name,
-          title,
-          metadata,
-          readCallback,
-          enabled: true,
-          disable: () => registeredResource.update({ enabled: false }),
-          enable: () => registeredResource.update({ enabled: true }),
-          remove: () => registeredResource.update({ uri: null }),
-          update: (updates) => {
-            if (typeof updates.uri !== "undefined" && updates.uri !== uri) {
-              delete this._registeredResources[uri];
-              if (updates.uri)
-                this._registeredResources[updates.uri] = registeredResource;
-            }
-            if (typeof updates.name !== "undefined")
-              registeredResource.name = updates.name;
-            if (typeof updates.title !== "undefined")
-              registeredResource.title = updates.title;
-            if (typeof updates.metadata !== "undefined")
-              registeredResource.metadata = updates.metadata;
-            if (typeof updates.callback !== "undefined")
-              registeredResource.readCallback = updates.callback;
-            if (typeof updates.enabled !== "undefined")
-              registeredResource.enabled = updates.enabled;
-            this.sendResourceListChanged();
-          }
-        };
-        this._registeredResources[uri] = registeredResource;
-        return registeredResource;
-      }
-      _createRegisteredResourceTemplate(name, title, template, metadata, readCallback) {
-        const registeredResourceTemplate = {
-          resourceTemplate: template,
-          title,
-          metadata,
-          readCallback,
-          enabled: true,
-          disable: () => registeredResourceTemplate.update({ enabled: false }),
-          enable: () => registeredResourceTemplate.update({ enabled: true }),
-          remove: () => registeredResourceTemplate.update({ name: null }),
-          update: (updates) => {
-            if (typeof updates.name !== "undefined" && updates.name !== name) {
-              delete this._registeredResourceTemplates[name];
-              if (updates.name)
-                this._registeredResourceTemplates[updates.name] = registeredResourceTemplate;
-            }
-            if (typeof updates.title !== "undefined")
-              registeredResourceTemplate.title = updates.title;
-            if (typeof updates.template !== "undefined")
-              registeredResourceTemplate.resourceTemplate = updates.template;
-            if (typeof updates.metadata !== "undefined")
-              registeredResourceTemplate.metadata = updates.metadata;
-            if (typeof updates.callback !== "undefined")
-              registeredResourceTemplate.readCallback = updates.callback;
-            if (typeof updates.enabled !== "undefined")
-              registeredResourceTemplate.enabled = updates.enabled;
-            this.sendResourceListChanged();
-          }
-        };
-        this._registeredResourceTemplates[name] = registeredResourceTemplate;
-        const variableNames = template.uriTemplate.variableNames;
-        const hasCompleter = Array.isArray(variableNames) && variableNames.some((v) => !!template.completeCallback(v));
-        if (hasCompleter) {
-          this.setCompletionRequestHandler();
-        }
-        return registeredResourceTemplate;
-      }
-      _createRegisteredPrompt(name, title, description, argsSchema, callback) {
-        const registeredPrompt = {
-          title,
-          description,
-          argsSchema: argsSchema === void 0 ? void 0 : (0, zod_compat_js_1.objectFromShape)(argsSchema),
-          callback,
-          enabled: true,
-          disable: () => registeredPrompt.update({ enabled: false }),
-          enable: () => registeredPrompt.update({ enabled: true }),
-          remove: () => registeredPrompt.update({ name: null }),
-          update: (updates) => {
-            if (typeof updates.name !== "undefined" && updates.name !== name) {
-              delete this._registeredPrompts[name];
-              if (updates.name)
-                this._registeredPrompts[updates.name] = registeredPrompt;
-            }
-            if (typeof updates.title !== "undefined")
-              registeredPrompt.title = updates.title;
-            if (typeof updates.description !== "undefined")
-              registeredPrompt.description = updates.description;
-            if (typeof updates.argsSchema !== "undefined")
-              registeredPrompt.argsSchema = (0, zod_compat_js_1.objectFromShape)(updates.argsSchema);
-            if (typeof updates.callback !== "undefined")
-              registeredPrompt.callback = updates.callback;
-            if (typeof updates.enabled !== "undefined")
-              registeredPrompt.enabled = updates.enabled;
-            this.sendPromptListChanged();
-          }
-        };
-        this._registeredPrompts[name] = registeredPrompt;
-        if (argsSchema) {
-          const hasCompletable = Object.values(argsSchema).some((field) => {
-            const inner = field instanceof zod_1.ZodOptional ? field._def?.innerType : field;
-            return (0, completable_js_1.isCompletable)(inner);
-          });
-          if (hasCompletable) {
-            this.setCompletionRequestHandler();
-          }
-        }
-        return registeredPrompt;
-      }
-      _createRegisteredTool(name, title, description, inputSchema, outputSchema, annotations, execution, _meta, handler) {
-        (0, toolNameValidation_js_1.validateAndWarnToolName)(name);
-        const registeredTool = {
-          title,
-          description,
-          inputSchema: getZodSchemaObject(inputSchema),
-          outputSchema: getZodSchemaObject(outputSchema),
-          annotations,
-          execution,
-          _meta,
-          handler,
-          enabled: true,
-          disable: () => registeredTool.update({ enabled: false }),
-          enable: () => registeredTool.update({ enabled: true }),
-          remove: () => registeredTool.update({ name: null }),
-          update: (updates) => {
-            if (typeof updates.name !== "undefined" && updates.name !== name) {
-              if (typeof updates.name === "string") {
-                (0, toolNameValidation_js_1.validateAndWarnToolName)(updates.name);
-              }
-              delete this._registeredTools[name];
-              if (updates.name)
-                this._registeredTools[updates.name] = registeredTool;
-            }
-            if (typeof updates.title !== "undefined")
-              registeredTool.title = updates.title;
-            if (typeof updates.description !== "undefined")
-              registeredTool.description = updates.description;
-            if (typeof updates.paramsSchema !== "undefined")
-              registeredTool.inputSchema = (0, zod_compat_js_1.objectFromShape)(updates.paramsSchema);
-            if (typeof updates.outputSchema !== "undefined")
-              registeredTool.outputSchema = (0, zod_compat_js_1.objectFromShape)(updates.outputSchema);
-            if (typeof updates.callback !== "undefined")
-              registeredTool.handler = updates.callback;
-            if (typeof updates.annotations !== "undefined")
-              registeredTool.annotations = updates.annotations;
-            if (typeof updates._meta !== "undefined")
-              registeredTool._meta = updates._meta;
-            if (typeof updates.enabled !== "undefined")
-              registeredTool.enabled = updates.enabled;
-            this.sendToolListChanged();
-          }
-        };
-        this._registeredTools[name] = registeredTool;
-        this.setToolRequestHandlers();
-        this.sendToolListChanged();
-        return registeredTool;
-      }
-      /**
-       * tool() implementation. Parses arguments passed to overrides defined above.
-       */
-      tool(name, ...rest) {
-        if (this._registeredTools[name]) {
-          throw new Error(`Tool ${name} is already registered`);
-        }
-        let description;
-        let inputSchema;
-        let outputSchema;
-        let annotations;
-        if (typeof rest[0] === "string") {
-          description = rest.shift();
-        }
-        if (rest.length > 1) {
-          const firstArg = rest[0];
-          if (isZodRawShapeCompat(firstArg)) {
-            inputSchema = rest.shift();
-            if (rest.length > 1 && typeof rest[0] === "object" && rest[0] !== null && !isZodRawShapeCompat(rest[0])) {
-              annotations = rest.shift();
-            }
-          } else if (typeof firstArg === "object" && firstArg !== null) {
-            if (Object.values(firstArg).some((v) => typeof v === "object" && v !== null)) {
-              throw new Error(`Tool ${name} expected a Zod schema or ToolAnnotations, but received an unrecognized object`);
-            }
-            annotations = rest.shift();
-          }
-        }
-        const callback = rest[0];
-        return this._createRegisteredTool(name, void 0, description, inputSchema, outputSchema, annotations, { taskSupport: "forbidden" }, void 0, callback);
-      }
-      /**
-       * Registers a tool with a config object and callback.
-       */
-      registerTool(name, config, cb) {
-        if (this._registeredTools[name]) {
-          throw new Error(`Tool ${name} is already registered`);
-        }
-        const { title, description, inputSchema, outputSchema, annotations, _meta } = config;
-        return this._createRegisteredTool(name, title, description, inputSchema, outputSchema, annotations, { taskSupport: "forbidden" }, _meta, cb);
-      }
-      prompt(name, ...rest) {
-        if (this._registeredPrompts[name]) {
-          throw new Error(`Prompt ${name} is already registered`);
-        }
-        let description;
-        if (typeof rest[0] === "string") {
-          description = rest.shift();
-        }
-        let argsSchema;
-        if (rest.length > 1) {
-          argsSchema = rest.shift();
-        }
-        const cb = rest[0];
-        const registeredPrompt = this._createRegisteredPrompt(name, void 0, description, argsSchema, cb);
-        this.setPromptRequestHandlers();
-        this.sendPromptListChanged();
-        return registeredPrompt;
-      }
-      /**
-       * Registers a prompt with a config object and callback.
-       */
-      registerPrompt(name, config, cb) {
-        if (this._registeredPrompts[name]) {
-          throw new Error(`Prompt ${name} is already registered`);
-        }
-        const { title, description, argsSchema } = config;
-        const registeredPrompt = this._createRegisteredPrompt(name, title, description, argsSchema, cb);
-        this.setPromptRequestHandlers();
-        this.sendPromptListChanged();
-        return registeredPrompt;
-      }
-      /**
-       * Checks if the server is connected to a transport.
-       * @returns True if the server is connected
-       */
-      isConnected() {
-        return this.server.transport !== void 0;
-      }
-      /**
-       * Sends a logging message to the client, if connected.
-       * Note: You only need to send the parameters object, not the entire JSON RPC message
-       * @see LoggingMessageNotification
-       * @param params
-       * @param sessionId optional for stateless and backward compatibility
-       */
-      async sendLoggingMessage(params, sessionId) {
-        return this.server.sendLoggingMessage(params, sessionId);
-      }
-      /**
-       * Sends a resource list changed event to the client, if connected.
-       */
-      sendResourceListChanged() {
-        if (this.isConnected()) {
-          this.server.sendResourceListChanged();
-        }
-      }
-      /**
-       * Sends a tool list changed event to the client, if connected.
-       */
-      sendToolListChanged() {
-        if (this.isConnected()) {
-          this.server.sendToolListChanged();
-        }
-      }
-      /**
-       * Sends a prompt list changed event to the client, if connected.
-       */
-      sendPromptListChanged() {
-        if (this.isConnected()) {
-          this.server.sendPromptListChanged();
-        }
-      }
-    };
-    exports2.McpServer = McpServer2;
-    var ResourceTemplate = class {
-      constructor(uriTemplate, _callbacks) {
-        this._callbacks = _callbacks;
-        this._uriTemplate = typeof uriTemplate === "string" ? new uriTemplate_js_1.UriTemplate(uriTemplate) : uriTemplate;
-      }
-      /**
-       * Gets the URI template pattern.
-       */
-      get uriTemplate() {
-        return this._uriTemplate;
-      }
-      /**
-       * Gets the list callback, if one was provided.
-       */
-      get listCallback() {
-        return this._callbacks.list;
-      }
-      /**
-       * Gets the callback for completing a specific URI template variable, if one was provided.
-       */
-      completeCallback(variable) {
-        return this._callbacks.complete?.[variable];
-      }
-    };
-    exports2.ResourceTemplate = ResourceTemplate;
-    var EMPTY_OBJECT_JSON_SCHEMA = {
-      type: "object",
-      properties: {}
-    };
-    function isZodTypeLike(value) {
-      return value !== null && typeof value === "object" && "parse" in value && typeof value.parse === "function" && "safeParse" in value && typeof value.safeParse === "function";
-    }
-    function isZodSchemaInstance(obj) {
-      return "_def" in obj || "_zod" in obj || isZodTypeLike(obj);
-    }
-    function isZodRawShapeCompat(obj) {
-      if (typeof obj !== "object" || obj === null) {
-        return false;
-      }
-      if (isZodSchemaInstance(obj)) {
-        return false;
-      }
-      if (Object.keys(obj).length === 0) {
-        return true;
-      }
-      return Object.values(obj).some(isZodTypeLike);
-    }
-    function getZodSchemaObject(schema) {
-      if (!schema) {
-        return void 0;
-      }
-      if (isZodRawShapeCompat(schema)) {
-        return (0, zod_compat_js_1.objectFromShape)(schema);
-      }
-      if (!isZodSchemaInstance(schema)) {
-        throw new Error("inputSchema must be a Zod schema or raw shape, received an unrecognized object");
-      }
-      return schema;
-    }
-    function promptArgumentsFromSchema(schema) {
-      const shape = (0, zod_compat_js_1.getObjectShape)(schema);
-      if (!shape)
-        return [];
-      return Object.entries(shape).map(([name, field]) => {
-        const description = (0, zod_compat_js_1.getSchemaDescription)(field);
-        const isOptional = (0, zod_compat_js_1.isSchemaOptional)(field);
-        return {
-          name,
-          description,
-          required: !isOptional
-        };
-      });
-    }
-    function getMethodValue(schema) {
-      const shape = (0, zod_compat_js_1.getObjectShape)(schema);
-      const methodSchema = shape?.method;
-      if (!methodSchema) {
-        throw new Error("Schema is missing a method literal");
-      }
-      const value = (0, zod_compat_js_1.getLiteralValue)(methodSchema);
-      if (typeof value === "string") {
-        return value;
-      }
-      throw new Error("Schema method literal must be a string");
-    }
-    function createCompletionResult(suggestions) {
-      return {
-        completion: {
-          values: suggestions.slice(0, 100),
-          total: suggestions.length,
-          hasMore: suggestions.length > 100
-        }
-      };
-    }
-    var EMPTY_COMPLETION_RESULT = {
-      completion: {
-        values: [],
-        hasMore: false
-      }
-    };
+    exports2.Server = Server2;
   }
 });
 
@@ -43813,40 +42514,80 @@ var require_pinterest = __commonJS({
 });
 
 // src/server.js
-var { McpServer } = require_mcp();
+var { Server } = require_server2();
 var { StdioServerTransport } = require_stdio2();
-var { z } = require_zod();
+var { ListToolsRequestSchema, CallToolRequestSchema } = require_types2();
 var { searchPins, getPinDetails } = require_pinterest();
-var server = new McpServer({
-  name: "pinterest-research",
-  version: "1.0.0"
-});
-server.registerTool(
-  "search_pins",
+var server = new Server(
   {
-    title: "Search Pinterest Pins",
-    description: "Search Pinterest for pins matching a keyword or phrase. Returns pin URLs, high-resolution image URLs, dominant colors, and available titles/descriptions for design references and ideas.",
-    inputSchema: {
-      query: z.string().min(1).describe('Search keywords (e.g., "minimalist desk setup", "brutalist web design")'),
-      limit: z.number().int().min(1).max(50).default(15).describe("Maximum number of pins to return (1-50, default 15)")
-    }
+    name: "pinterest-research",
+    version: "1.0.0"
   },
-  async ({ query, limit }) => {
+  {
+    capabilities: {
+      tools: {}
+    }
+  }
+);
+server.setRequestHandler(ListToolsRequestSchema, async () => ({
+  tools: [
+    {
+      name: "search_pins",
+      description: "Search Pinterest for pins matching a keyword or phrase. Returns pin URLs, titles, descriptions, high-resolution image URLs, and dominant colors for design references and ideas.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          query: {
+            type: "string",
+            description: 'Search keywords (e.g., "minimalist desk setup", "brutalist web design")'
+          },
+          limit: {
+            type: "integer",
+            description: "Maximum number of pins to return (1-50, default 15)",
+            default: 15,
+            minimum: 1,
+            maximum: 50
+          }
+        },
+        required: ["query"],
+        additionalProperties: false
+      }
+    },
+    {
+      name: "get_pin_details",
+      description: "Fetch metadata (title, description, high-resolution image URL) for a specific Pinterest pin URL or pin ID.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          pin: {
+            type: "string",
+            description: "Pinterest pin URL (e.g., https://www.pinterest.com/pin/123456/) or pin ID"
+          }
+        },
+        required: ["pin"],
+        additionalProperties: false
+      }
+    }
+  ]
+}));
+server.setRequestHandler(CallToolRequestSchema, async (request) => {
+  const { name, arguments: args = {} } = request.params;
+  if (name === "search_pins") {
+    const query = typeof args.query === "string" ? args.query.trim() : "";
+    if (!query) {
+      return {
+        isError: true,
+        content: [{ type: "text", text: 'Parameter "query" is required and must be a non-empty string.' }]
+      };
+    }
+    const limit = typeof args.limit === "number" ? args.limit : 15;
     try {
       const pins = await searchPins(query, limit);
       return {
         content: [
           {
             type: "text",
-            text: JSON.stringify(
-              {
-                query,
-                count: pins.length,
-                pins
-              },
-              null,
-              2
-            )
+            text: JSON.stringify({ query, count: pins.length, pins }, null, 2)
           }
         ]
       };
@@ -43862,26 +42603,18 @@ server.registerTool(
       };
     }
   }
-);
-server.registerTool(
-  "get_pin_details",
-  {
-    title: "Get Pinterest Pin Details",
-    description: "Fetch full metadata (title, description, source link, high-resolution image URL, board, pinner) for a specific Pinterest pin URL or pin ID.",
-    inputSchema: {
-      pin: z.string().min(1).describe("Pinterest pin URL (e.g., https://www.pinterest.com/pin/123456/) or pin ID")
+  if (name === "get_pin_details") {
+    const pin = typeof args.pin === "string" ? args.pin.trim() : "";
+    if (!pin) {
+      return {
+        isError: true,
+        content: [{ type: "text", text: 'Parameter "pin" is required and must be a non-empty string.' }]
+      };
     }
-  },
-  async ({ pin }) => {
     try {
       const details = await getPinDetails(pin);
       return {
-        content: [
-          {
-            type: "text",
-            text: JSON.stringify(details, null, 2)
-          }
-        ]
+        content: [{ type: "text", text: JSON.stringify(details, null, 2) }]
       };
     } catch (err) {
       return {
@@ -43895,7 +42628,11 @@ server.registerTool(
       };
     }
   }
-);
+  return {
+    isError: true,
+    content: [{ type: "text", text: `Unknown tool: ${name}` }]
+  };
+});
 async function main() {
   const transport = new StdioServerTransport();
   await server.connect(transport);

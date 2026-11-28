@@ -1,46 +1,83 @@
-const { McpServer } = require('@modelcontextprotocol/sdk/server/mcp.js');
+const { Server } = require('@modelcontextprotocol/sdk/server/index.js');
 const { StdioServerTransport } = require('@modelcontextprotocol/sdk/server/stdio.js');
-const { z } = require('zod');
+const { ListToolsRequestSchema, CallToolRequestSchema } = require('@modelcontextprotocol/sdk/types.js');
 const { searchPins, getPinDetails } = require('./pinterest');
 
-const server = new McpServer({
-  name: 'pinterest-research',
-  version: '1.0.0',
-});
-
-server.registerTool(
-  'search_pins',
+const server = new Server(
   {
-    title: 'Search Pinterest Pins',
-    description:
-      'Search Pinterest for pins matching a keyword or phrase. Returns pin URLs, high-resolution image URLs, dominant colors, and available titles/descriptions for design references and ideas.',
-    inputSchema: {
-      query: z.string().min(1).describe('Search keywords (e.g., "minimalist desk setup", "brutalist web design")'),
-      limit: z
-        .number()
-        .int()
-        .min(1)
-        .max(50)
-        .default(15)
-        .describe('Maximum number of pins to return (1-50, default 15)'),
-    },
+    name: 'pinterest-research',
+    version: '1.0.0',
   },
-  async ({ query, limit }) => {
+  {
+    capabilities: {
+      tools: {},
+    },
+  }
+);
+
+server.setRequestHandler(ListToolsRequestSchema, async () => ({
+  tools: [
+    {
+      name: 'search_pins',
+      description:
+        'Search Pinterest for pins matching a keyword or phrase. Returns pin URLs, titles, descriptions, high-resolution image URLs, and dominant colors for design references and ideas.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          query: {
+            type: 'string',
+            description: 'Search keywords (e.g., "minimalist desk setup", "brutalist web design")',
+          },
+          limit: {
+            type: 'integer',
+            description: 'Maximum number of pins to return (1-50, default 15)',
+            default: 15,
+            minimum: 1,
+            maximum: 50,
+          },
+        },
+        required: ['query'],
+        additionalProperties: false,
+      },
+    },
+    {
+      name: 'get_pin_details',
+      description:
+        'Fetch metadata (title, description, high-resolution image URL) for a specific Pinterest pin URL or pin ID.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          pin: {
+            type: 'string',
+            description: 'Pinterest pin URL (e.g., https://www.pinterest.com/pin/123456/) or pin ID',
+          },
+        },
+        required: ['pin'],
+        additionalProperties: false,
+      },
+    },
+  ],
+}));
+
+server.setRequestHandler(CallToolRequestSchema, async (request) => {
+  const { name, arguments: args = {} } = request.params;
+
+  if (name === 'search_pins') {
+    const query = typeof args.query === 'string' ? args.query.trim() : '';
+    if (!query) {
+      return {
+        isError: true,
+        content: [{ type: 'text', text: 'Parameter "query" is required and must be a non-empty string.' }],
+      };
+    }
+    const limit = typeof args.limit === 'number' ? args.limit : 15;
     try {
       const pins = await searchPins(query, limit);
       return {
         content: [
           {
             type: 'text',
-            text: JSON.stringify(
-              {
-                query,
-                count: pins.length,
-                pins,
-              },
-              null,
-              2
-            ),
+            text: JSON.stringify({ query, count: pins.length, pins }, null, 2),
           },
         ],
       };
@@ -56,28 +93,19 @@ server.registerTool(
       };
     }
   }
-);
 
-server.registerTool(
-  'get_pin_details',
-  {
-    title: 'Get Pinterest Pin Details',
-    description:
-      'Fetch full metadata (title, description, source link, high-resolution image URL, board, pinner) for a specific Pinterest pin URL or pin ID.',
-    inputSchema: {
-      pin: z.string().min(1).describe('Pinterest pin URL (e.g., https://www.pinterest.com/pin/123456/) or pin ID'),
-    },
-  },
-  async ({ pin }) => {
+  if (name === 'get_pin_details') {
+    const pin = typeof args.pin === 'string' ? args.pin.trim() : '';
+    if (!pin) {
+      return {
+        isError: true,
+        content: [{ type: 'text', text: 'Parameter "pin" is required and must be a non-empty string.' }],
+      };
+    }
     try {
       const details = await getPinDetails(pin);
       return {
-        content: [
-          {
-            type: 'text',
-            text: JSON.stringify(details, null, 2),
-          },
-        ],
+        content: [{ type: 'text', text: JSON.stringify(details, null, 2) }],
       };
     } catch (err) {
       return {
@@ -91,7 +119,12 @@ server.registerTool(
       };
     }
   }
-);
+
+  return {
+    isError: true,
+    content: [{ type: 'text', text: `Unknown tool: ${name}` }],
+  };
+});
 
 async function main() {
   const transport = new StdioServerTransport();
