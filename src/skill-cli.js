@@ -1,7 +1,7 @@
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { searchPins, getPinDetails, fetchImageBase64 } = require('./pinterest');
+const { searchPins, getPinDetails, fetchImageBase64, downloadImageToFile } = require('./pinterest');
 
 async function main() {
   const [, , cmd, ...rest] = process.argv;
@@ -49,6 +49,17 @@ async function main() {
     }
     const details = await getPinDetails(target);
     console.log(JSON.stringify(details, null, 2));
+    return;
+  }
+
+  if (cmd === 'download') {
+    const [url, outputPath] = rest;
+    if (!url || !outputPath) {
+      console.error('Usage: node pinterest.js download "<image_or_pin_url>" "<output_path>"');
+      process.exit(1);
+    }
+    const result = await downloadImageToFile(url, outputPath);
+    console.log(JSON.stringify(result, null, 2));
     return;
   }
 

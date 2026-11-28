@@ -42522,7 +42522,38 @@ var require_pinterest = __commonJS({
       const buf = Buffer.from(await res.arrayBuffer());
       return { data: buf.toString("base64"), mimeType, buffer: buf };
     }
-    module2.exports = { searchPins: searchPins2, getPinDetails: getPinDetails2, fetchImageBase64: fetchImageBase642 };
+    async function downloadImageToFile2(urlOrPin, outputPath) {
+      let imageUrl = String(urlOrPin).trim();
+      let pinId = "";
+      if (/pinterest\.com\/pin\//i.test(imageUrl) || /^[a-zA-Z0-9_-]{8,}$/.test(imageUrl)) {
+        const details = await getPinDetails2(imageUrl);
+        if (!details.image_url) {
+          throw new Error(`Could not resolve image URL from pin: ${urlOrPin}`);
+        }
+        imageUrl = details.image_url;
+        pinId = details.id;
+      }
+      const { buffer, mimeType } = await fetchImageBase642(imageUrl);
+      const ext = mimeType.includes("png") ? "png" : mimeType.includes("webp") ? "webp" : "jpg";
+      let destPath = path.resolve(outputPath);
+      const isExistingDir = fs.existsSync(destPath) && fs.statSync(destPath).isDirectory();
+      const looksLikeDir = outputPath.endsWith("/") || outputPath.endsWith("\\") || !path.extname(destPath);
+      if (isExistingDir || looksLikeDir) {
+        fs.mkdirSync(destPath, { recursive: true });
+        const fileName = pinId ? `pinterest-${pinId.slice(0, 16)}.${ext}` : `pinterest-${Date.now()}.${ext}`;
+        destPath = path.join(destPath, fileName);
+      } else {
+        fs.mkdirSync(path.dirname(destPath), { recursive: true });
+      }
+      fs.writeFileSync(destPath, buffer);
+      return {
+        saved_path: destPath,
+        image_url: imageUrl,
+        mime_type: mimeType,
+        bytes: buffer.length
+      };
+    }
+    module2.exports = { searchPins: searchPins2, getPinDetails: getPinDetails2, fetchImageBase64: fetchImageBase642, downloadImageToFile: downloadImageToFile2 };
   }
 });
 
@@ -42530,7 +42561,7 @@ var require_pinterest = __commonJS({
 var { Server } = require_server2();
 var { StdioServerTransport } = require_stdio2();
 var { ListToolsRequestSchema, CallToolRequestSchema } = require_types2();
-var { searchPins, getPinDetails, fetchImageBase64 } = require_pinterest();
+var { searchPins, getPinDetails, fetchImageBase64, downloadImageToFile } = require_pinterest();
 var server = new Server(
   {
     name: "pinterest-research",
@@ -42583,6 +42614,25 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
           }
         },
         required: ["pin"],
+        additionalProperties: false
+      }
+    },
+    {
+      name: "download_pin_image",
+      description: "Download a Pinterest image (from image_url or pin_url) to a local file path or directory so it can be used directly in a project.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          url: {
+            type: "string",
+            description: "Direct image_url (e.g., https://i.pinimg.com/originals/...) or Pinterest pin URL."
+          },
+          output_path: {
+            type: "string",
+            description: "Destination file path (e.g., ./assets/ref.png) or directory path (e.g., ./assets/)."
+          }
+        },
+        required: ["url", "output_path"],
         additionalProperties: false
       }
     }
@@ -42652,6 +42702,32 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           {
             type: "text",
             text: `Failed to fetch pin details: ${err instanceof Error ? err.message : String(err)}`
+          }
+        ]
+      };
+    }
+  }
+  if (name === "download_pin_image") {
+    const url = typeof args.url === "string" ? args.url.trim() : "";
+    const outputPath = typeof args.output_path === "string" ? args.output_path.trim() : "";
+    if (!url || !outputPath) {
+      return {
+        isError: true,
+        content: [{ type: "text", text: 'Parameters "url" and "output_path" are both required.' }]
+      };
+    }
+    try {
+      const result = await downloadImageToFile(url, outputPath);
+      return {
+        content: [{ type: "text", text: JSON.stringify(result, null, 2) }]
+      };
+    } catch (err) {
+      return {
+        isError: true,
+        content: [
+          {
+            type: "text",
+            text: `Failed to download image: ${err instanceof Error ? err.message : String(err)}`
           }
         ]
       };

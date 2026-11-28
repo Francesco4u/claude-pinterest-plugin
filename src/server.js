@@ -1,7 +1,7 @@
 const { Server } = require('@modelcontextprotocol/sdk/server/index.js');
 const { StdioServerTransport } = require('@modelcontextprotocol/sdk/server/stdio.js');
 const { ListToolsRequestSchema, CallToolRequestSchema } = require('@modelcontextprotocol/sdk/types.js');
-const { searchPins, getPinDetails, fetchImageBase64 } = require('./pinterest');
+const { searchPins, getPinDetails, fetchImageBase64, downloadImageToFile } = require('./pinterest');
 
 const server = new Server(
   {
@@ -58,6 +58,26 @@ server.setRequestHandler(ListToolsRequestSchema, async () => ({
           },
         },
         required: ['pin'],
+        additionalProperties: false,
+      },
+    },
+    {
+      name: 'download_pin_image',
+      description:
+        'Download a Pinterest image (from image_url or pin_url) to a local file path or directory so it can be used directly in a project.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          url: {
+            type: 'string',
+            description: 'Direct image_url (e.g., https://i.pinimg.com/originals/...) or Pinterest pin URL.',
+          },
+          output_path: {
+            type: 'string',
+            description: 'Destination file path (e.g., ./assets/ref.png) or directory path (e.g., ./assets/).',
+          },
+        },
+        required: ['url', 'output_path'],
         additionalProperties: false,
       },
     },
@@ -131,6 +151,33 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           {
             type: 'text',
             text: `Failed to fetch pin details: ${err instanceof Error ? err.message : String(err)}`,
+          },
+        ],
+      };
+    }
+  }
+
+  if (name === 'download_pin_image') {
+    const url = typeof args.url === 'string' ? args.url.trim() : '';
+    const outputPath = typeof args.output_path === 'string' ? args.output_path.trim() : '';
+    if (!url || !outputPath) {
+      return {
+        isError: true,
+        content: [{ type: 'text', text: 'Parameters "url" and "output_path" are both required.' }],
+      };
+    }
+    try {
+      const result = await downloadImageToFile(url, outputPath);
+      return {
+        content: [{ type: 'text', text: JSON.stringify(result, null, 2) }],
+      };
+    } catch (err) {
+      return {
+        isError: true,
+        content: [
+          {
+            type: 'text',
+            text: `Failed to download image: ${err instanceof Error ? err.message : String(err)}`,
           },
         ],
       };

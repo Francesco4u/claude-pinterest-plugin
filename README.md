@@ -91,6 +91,15 @@ Fetches metadata for a specific pin URL or pin ID.
 | --- | --- | --- | --- |
 | `pin` | `string` | required | Full Pinterest pin URL or pin ID. |
 
+### `download_pin_image`
+
+Downloads a Pinterest image (from `image_url` or `pin_url`) to a local file or directory so Claude can use it directly in a project.
+
+| Parameter | Type | Default | Description |
+| --- | --- | --- | --- |
+| `url` | `string` | required | Direct `image_url` or Pinterest pin URL. |
+| `output_path` | `string` | required | Destination file path or directory path. |
+
 ## CLI Usage
 
 The standalone script in `skills/pinterest-research/scripts/pinterest.js` can also be run directly:
@@ -104,6 +113,9 @@ node skills/pinterest-research/scripts/pinterest.js search "brutalist web design
 
 # Fetch metadata for a single pin
 node skills/pinterest-research/scripts/pinterest.js pin "https://www.pinterest.com/pin/123456/"
+
+# Download a full-resolution image to a target file or folder
+node skills/pinterest-research/scripts/pinterest.js download "https://i.pinimg.com/originals/..." ./assets/reference.png
 ```
 
 ## Optional Environment Variables

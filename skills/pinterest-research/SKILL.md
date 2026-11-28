@@ -9,8 +9,8 @@ Use this skill whenever the user wants visual references, design inspiration, la
 
 ## How to Run Searches
 
-1. **Try MCP tools first** if available (`search_pins`, `get_pin_details`). Pass `include_images: true` to `search_pins` when you want to visually inspect the top 4 pin thumbnails.
-2. **If MCP tools are not available (`No matching tools found`)**, run the bundled zero-dependency Node CLI script located in this skill (`scripts/pinterest.js` relative to this skill folder):
+1. **Try MCP tools first** if available (`search_pins`, `get_pin_details`, `download_pin_image`). Pass `include_images: true` to `search_pins` when you want to visually inspect the top 4 pin thumbnails, or call `download_pin_image` to save a full-resolution image directly into a project folder.
+2. **If MCP tools are not available (`No matching tools found`)**, run the bundled zero-dependency Node CLI script located in this plugin (`scripts/pinterest.js` relative to this skill folder):
    - Search pins (metadata + URLs):
      ```bash
      node "<skill_dir>/scripts/pinterest.js" search "<query>" 15
@@ -20,6 +20,10 @@ Use this skill whenever the user wants visual references, design inspiration, la
      node "<skill_dir>/scripts/pinterest.js" search "<query>" 10 --download
      ```
      Each downloaded pin includes `local_image_path` which you can read/view to see the actual image.
+   - Download a specific full-resolution image to a target file or folder:
+     ```bash
+     node "<skill_dir>/scripts/pinterest.js" download "<image_or_pin_url>" "<output_path>"
+     ```
    - Get pin details:
      ```bash
      node "<skill_dir>/scripts/pinterest.js" pin "<pin_url_or_id>"

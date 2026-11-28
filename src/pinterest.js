@@ -427,4 +427,44 @@ async function fetchImageBase64(imageUrl) {
   return { data: buf.toString('base64'), mimeType, buffer: buf };
 }
 
-module.exports = { searchPins, getPinDetails, fetchImageBase64 };
+/**
+ * Download an image URL (or Pinterest pin URL) to a local file or directory.
+ */
+async function downloadImageToFile(urlOrPin, outputPath) {
+  let imageUrl = String(urlOrPin).trim();
+  let pinId = '';
+
+  if (/pinterest\.com\/pin\//i.test(imageUrl) || /^[a-zA-Z0-9_-]{8,}$/.test(imageUrl)) {
+    const details = await getPinDetails(imageUrl);
+    if (!details.image_url) {
+      throw new Error(`Could not resolve image URL from pin: ${urlOrPin}`);
+    }
+    imageUrl = details.image_url;
+    pinId = details.id;
+  }
+
+  const { buffer, mimeType } = await fetchImageBase64(imageUrl);
+  const ext = mimeType.includes('png') ? 'png' : mimeType.includes('webp') ? 'webp' : 'jpg';
+
+  let destPath = path.resolve(outputPath);
+  const isExistingDir = fs.existsSync(destPath) && fs.statSync(destPath).isDirectory();
+  const looksLikeDir = outputPath.endsWith('/') || outputPath.endsWith('\\') || !path.extname(destPath);
+
+  if (isExistingDir || looksLikeDir) {
+    fs.mkdirSync(destPath, { recursive: true });
+    const fileName = pinId ? `pinterest-${pinId.slice(0, 16)}.${ext}` : `pinterest-${Date.now()}.${ext}`;
+    destPath = path.join(destPath, fileName);
+  } else {
+    fs.mkdirSync(path.dirname(destPath), { recursive: true });
+  }
+
+  fs.writeFileSync(destPath, buffer);
+  return {
+    saved_path: destPath,
+    image_url: imageUrl,
+    mime_type: mimeType,
+    bytes: buffer.length,
+  };
+}
+
+module.exports = { searchPins, getPinDetails, fetchImageBase64, downloadImageToFile };

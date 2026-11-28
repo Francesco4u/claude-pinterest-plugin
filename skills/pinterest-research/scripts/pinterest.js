@@ -349,7 +349,38 @@ var require_pinterest = __commonJS({
       const buf = Buffer.from(await res.arrayBuffer());
       return { data: buf.toString("base64"), mimeType, buffer: buf };
     }
-    module2.exports = { searchPins: searchPins2, getPinDetails: getPinDetails2, fetchImageBase64: fetchImageBase642 };
+    async function downloadImageToFile2(urlOrPin, outputPath) {
+      let imageUrl = String(urlOrPin).trim();
+      let pinId = "";
+      if (/pinterest\.com\/pin\//i.test(imageUrl) || /^[a-zA-Z0-9_-]{8,}$/.test(imageUrl)) {
+        const details = await getPinDetails2(imageUrl);
+        if (!details.image_url) {
+          throw new Error(`Could not resolve image URL from pin: ${urlOrPin}`);
+        }
+        imageUrl = details.image_url;
+        pinId = details.id;
+      }
+      const { buffer, mimeType } = await fetchImageBase642(imageUrl);
+      const ext = mimeType.includes("png") ? "png" : mimeType.includes("webp") ? "webp" : "jpg";
+      let destPath = path2.resolve(outputPath);
+      const isExistingDir = fs2.existsSync(destPath) && fs2.statSync(destPath).isDirectory();
+      const looksLikeDir = outputPath.endsWith("/") || outputPath.endsWith("\\") || !path2.extname(destPath);
+      if (isExistingDir || looksLikeDir) {
+        fs2.mkdirSync(destPath, { recursive: true });
+        const fileName = pinId ? `pinterest-${pinId.slice(0, 16)}.${ext}` : `pinterest-${Date.now()}.${ext}`;
+        destPath = path2.join(destPath, fileName);
+      } else {
+        fs2.mkdirSync(path2.dirname(destPath), { recursive: true });
+      }
+      fs2.writeFileSync(destPath, buffer);
+      return {
+        saved_path: destPath,
+        image_url: imageUrl,
+        mime_type: mimeType,
+        bytes: buffer.length
+      };
+    }
+    module2.exports = { searchPins: searchPins2, getPinDetails: getPinDetails2, fetchImageBase64: fetchImageBase642, downloadImageToFile: downloadImageToFile2 };
   }
 });
 
@@ -357,7 +388,7 @@ var require_pinterest = __commonJS({
 var fs = require("node:fs");
 var os = require("node:os");
 var path = require("node:path");
-var { searchPins, getPinDetails, fetchImageBase64 } = require_pinterest();
+var { searchPins, getPinDetails, fetchImageBase64, downloadImageToFile } = require_pinterest();
 async function main() {
   const [, , cmd, ...rest] = process.argv;
   if (cmd === "search") {
@@ -399,6 +430,16 @@ async function main() {
     }
     const details = await getPinDetails(target);
     console.log(JSON.stringify(details, null, 2));
+    return;
+  }
+  if (cmd === "download") {
+    const [url, outputPath] = rest;
+    if (!url || !outputPath) {
+      console.error('Usage: node pinterest.js download "<image_or_pin_url>" "<output_path>"');
+      process.exit(1);
+    }
+    const result = await downloadImageToFile(url, outputPath);
+    console.log(JSON.stringify(result, null, 2));
     return;
   }
   console.error(
