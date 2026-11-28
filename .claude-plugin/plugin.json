@@ -3,13 +3,20 @@
   "description": "Search Pinterest pins and inspect pin details for design references, moodboards, and creative ideas without an API key.",
   "version": "1.0.0",
   "author": {
-    "name": "G45"
+    "name": "Francesco4u",
+    "url": "https://github.com/Francesco4u"
   },
+  "homepage": "https://github.com/Francesco4u/claude-pinterest-plugin",
+  "repository": "https://github.com/Francesco4u/claude-pinterest-plugin",
+  "license": "MIT",
   "keywords": [
+    "claude",
+    "claude-plugin",
+    "mcp",
+    "mcp-server",
     "pinterest",
     "design",
     "inspiration",
-    "references",
-    "mcp"
+    "references"
   ]
 }

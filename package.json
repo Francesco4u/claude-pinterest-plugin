@@ -11,9 +11,28 @@
     "start": "node dist/server.cjs",
     "test": "node test/smoke.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "keywords": [
+    "claude",
+    "claude-desktop",
+    "claude-code",
+    "claude-plugin",
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "pinterest",
+    "pinterest-search",
+    "design-inspiration"
+  ],
+  "author": "Francesco4u",
+  "license": "MIT",
+  "homepage": "https://github.com/Francesco4u/claude-pinterest-plugin#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Francesco4u/claude-pinterest-plugin.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Francesco4u/claude-pinterest-plugin/issues"
+  },
   "type": "commonjs",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
